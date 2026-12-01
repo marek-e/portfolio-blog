@@ -48,4 +48,5 @@ export function ProjectModal() {
 - [docs/COMPONENTS.md](docs/COMPONENTS.md) - shadcn/ui usage, custom components
 - [docs/CONTENT.md](docs/CONTENT.md) - Content collections, frontmatter schemas
 - [docs/BLOG-SCOPE.md](docs/BLOG-SCOPE.md) - Blog voice, MDX components, pre-publish checks
+- [docs/CLAUDISMS.md](docs/CLAUDISMS.md) - Banned AI-writing tells (read before writing any prose: posts, copy, commits, PR bodies)
 - [docs/LESSONS.md](docs/LESSONS.md) - Learned mistakes (updated by the `learn` skill)

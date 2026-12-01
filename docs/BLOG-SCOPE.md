@@ -281,5 +281,6 @@ Then the basics:
 - [ ] Intro states the problem in the first 2 sentences, no warm-up
 - [ ] At least one load-bearing visual
 - [ ] No em dashes
+- [ ] No phrase from [CLAUDISMS.md](CLAUDISMS.md)
 - [ ] Read aloud to find where your own breath (= the reader's attention) runs out
 - [ ] `draft: false` set
