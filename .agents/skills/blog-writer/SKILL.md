@@ -20,6 +20,7 @@ This is a personal dev blog at melmayan.fr (Astro SSG). Blog posts live in:
 The full writing guide and component reference are in:
 
 - `docs/BLOG-SCOPE.md` — style philosophy, frontmatter schema, component usage
+- `docs/CLAUDISMS.md` — banned AI-writing tells; check every draft against it
 - `.agents/skills/blog-writer/references/voice.md` — Marek's actual register, calibrated from a real rewrite (before/after evidence)
 - `.agents/skills/blog-writer/_template.mdx` — ready-to-use skeleton (copy into `src/content/blog/<lang>/<slug>.mdx`)
 
