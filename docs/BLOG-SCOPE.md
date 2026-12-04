@@ -281,6 +281,6 @@ Then the basics:
 - [ ] Intro states the problem in the first 2 sentences, no warm-up
 - [ ] At least one load-bearing visual
 - [ ] No em dashes
-- [ ] No phrase from [CLAUDISMS.md](CLAUDISMS.md)
+- [ ] No banned use from [CLAUDISMS.md](CLAUDISMS.md): check by eye for the listed phrases and for the constructions with any word in the slot ("the whole [X]"); uses the catalog permits stay (physical "holding", real interest "compounding")
 - [ ] Read aloud to find where your own breath (= the reader's attention) runs out
 - [ ] `draft: false` set
