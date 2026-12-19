@@ -1,5 +1,6 @@
 ---
 import { TimelineCards } from '@/components/portfolio/TimelineCards';
+import { Card3D } from '@/components/ui/card-3d';
 import SectionHeading from '@/components/shared/SectionHeading.astro';
 import { getLocalizedTimeline } from '@/data/timeline';
 import { getTranslations, getLangFromUrl } from '@/i18n';
@@ -22,16 +23,177 @@ const timelineEntries = getLocalizedTimeline(lang);
         class="mb-8 md:mb-24"
       />
 
-      <TimelineCards entries={timelineEntries} presentLabel={t.timeline.present} lang={lang} />
+      <div
+        class="journey-layout mx-auto grid max-w-3xl gap-y-6 lg:max-w-[76rem] lg:motion-safe:@container lg:motion-reduce:grid-cols-[46%_1fr]"
+      >
+        <div
+          class="journey-scene min-w-0 self-start lg:top-[max(6rem,50vh-10rem)] lg:motion-reduce:sticky"
+        >
+          <Card3D
+            variant="glass"
+            className="mx-auto w-full max-w-[min(30svh,21rem)] p-1.5 [--card-3d-radius:1.5rem]! sm:p-1.5 lg:max-w-[35rem] lg:p-3 lg:[--card-3d-radius:2.5rem]!"
+          >
+            <video
+              class="block aspect-[53/30] w-full rounded-[1.125rem] lg:rounded-[1.75rem]"
+              width="848"
+              height="480"
+              src="/melo/journey.mp4"
+              poster="/melo/journey.webp"
+              aria-label={t.timeline.video}
+              preload="none"
+              playsinline
+              muted
+              controls></video>
+          </Card3D>
+        </div>
+        <TimelineCards entries={timelineEntries} presentLabel={t.timeline.present} lang={lang} />
+      </div>
     </div>
   </section>
 </CursorSpotlight>
 
 <script>
+  function initJourneyVideo(timeline: HTMLElement) {
+    const layout = document.querySelector<HTMLElement>('.journey-layout')!;
+    const scene = layout.querySelector<HTMLElement>('.journey-scene')!;
+    const video = scene.querySelector('video')!;
+    const videoCard = video.parentElement!;
+    const scrub = window.matchMedia('(prefers-reduced-motion: no-preference)');
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const rows = [...timeline.querySelectorAll<HTMLElement>('.timeline-item')];
+    const fps = 72;
+    let animation = 0;
+    let position = 0;
+    let lastFrame = -1;
+    let lastUpdate = 0;
+    let sceneCenter: number | undefined;
+    let sceneUpdate = 0;
+
+    const moveScene = (now: number, bounds: DOMRect, pinned: DOMRect) => {
+      const center = pinned.top - bounds.top + pinned.height / 2;
+      const elapsed = sceneUpdate ? now - sceneUpdate : 16;
+      const lag = ((sceneCenter ?? center) - center) * Math.exp(-elapsed / 65);
+      const limit = pinned.height * 0.4;
+      sceneCenter = center + Math.max(-limit, Math.min(limit, lag));
+      if (Math.abs(lag) > 0.1) {
+        sceneUpdate = now;
+        schedule();
+      } else {
+        sceneUpdate = 0;
+        sceneCenter = center;
+      }
+
+      let side = 1;
+      let scale = 1;
+      let offsetY = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const start = rows[i].getBoundingClientRect().top;
+        const end = rows[i - 1].getBoundingClientRect().bottom;
+        const midpoint = (end + start) / 2 - bounds.top;
+        const progress = (sceneCenter - midpoint) / pinned.height + 0.5;
+        if (progress <= 0) break;
+        if (progress >= 1) {
+          side = 1 - side;
+          continue;
+        }
+        const eased = progress * progress * (3 - 2 * progress);
+        const blend = Math.sin(Math.PI * progress);
+        side = side ? 1 - eased : eased;
+        scale = 1 - 0.38 * blend;
+        const clearance = (start - end - pinned.height * scale) / 2 - 12;
+        const drift = sceneCenter - center;
+        const overlap = Math.sign(drift) * (midpoint - center) - clearance;
+        offsetY = Math.sign(drift) * Math.min(Math.abs(drift) * blend, Math.max(0, overlap));
+        break;
+      }
+      const offsetX = side * (bounds.width - pinned.width);
+      videoCard.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    };
+
+    const sync = (now: number) => {
+      animation = 0;
+      if (!scrub.matches) return;
+
+      const bounds = layout.getBoundingClientRect();
+      const pinned = scene.getBoundingClientRect();
+      if (wide.matches) moveScene(now, bounds, pinned);
+      if (!video.duration || video.seeking) return;
+      const progress = (pinned.top - bounds.top) / (bounds.height - pinned.height);
+      const target = Math.round(Math.min(1, Math.max(0, progress)) * (video.duration * fps - 1));
+      const elapsed = lastUpdate ? now - lastUpdate : 16;
+      const distance = target - position;
+      position =
+        lastFrame < 0 || Math.abs(distance) <= 1
+          ? target
+          : target - distance * Math.exp(-elapsed / 36);
+      lastUpdate = position === target ? 0 : now;
+      if (position !== target) schedule();
+
+      const frame = Math.round(position);
+      if (frame === lastFrame) return;
+      lastFrame = frame;
+      video.currentTime = (frame + 0.5) / fps;
+    };
+
+    const schedule = () => {
+      if (!animation) animation = requestAnimationFrame(sync);
+    };
+
+    let listeners: AbortController | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        listeners?.abort();
+        cancelAnimationFrame(animation);
+        animation = 0;
+        if (!entry.isIntersecting || !scrub.matches) return;
+
+        lastFrame = -1;
+        sceneCenter = undefined;
+        listeners = new AbortController();
+        const { signal } = listeners;
+        video.addEventListener('loadedmetadata', schedule, { signal });
+        video.addEventListener('seeked', schedule, { signal });
+        window.addEventListener('resize', schedule, { signal });
+        window.addEventListener('scroll', schedule, { signal, passive: true });
+        video.preload = 'auto';
+        schedule();
+      },
+      { rootMargin: '400px' }
+    );
+
+    const updateMode = () => {
+      sceneCenter = undefined;
+      videoCard.style.removeProperty('transform');
+      video.pause();
+      video.controls = !scrub.matches;
+      if (scrub.matches) {
+        video.muted = true;
+        observer.observe(scene);
+      } else {
+        observer.disconnect();
+        listeners?.abort();
+        if (video.currentTime) video.currentTime = 0;
+      }
+    };
+
+    updateMode();
+    wide.addEventListener('change', updateMode);
+    scrub.addEventListener('change', updateMode);
+
+    return () => {
+      observer.disconnect();
+      listeners?.abort();
+      wide.removeEventListener('change', updateMode);
+      scrub.removeEventListener('change', updateMode);
+      cancelAnimationFrame(animation);
+    };
+  }
+
   function initTimeline() {
     const timeline = document.querySelector<HTMLElement>('.timeline');
     if (!timeline) return;
 
+    const cleanupVideo = initJourneyVideo(timeline);
     const line = timeline.querySelector<HTMLElement>('[data-timeline-line]')!;
     const years = [...timeline.querySelectorAll<HTMLElement>('[data-timeline-year]')];
     const stops = [...timeline.querySelectorAll<SVGStopElement>('#timeline-ink stop')];
@@ -82,7 +244,10 @@ const timelineEntries = getLocalizedTimeline(lang);
           if (!card.hasAttribute('data-timeline-pending')) return;
 
           const desktop = window.matchMedia('(min-width: 768px)').matches;
-          const direction = desktop && cards.indexOf(card) % 2 === 0 ? -1 : 1;
+          const direction =
+            window.matchMedia('(min-width: 64rem)').matches && cards.indexOf(card) % 2 === 0
+              ? -1
+              : 1;
           const distance = desktop ? window.innerWidth * 0.46 : 16;
           const animation = card.animate(
             [
@@ -128,6 +293,7 @@ const timelineEntries = getLocalizedTimeline(lang);
     document.addEventListener(
       'astro:before-swap',
       () => {
+        cleanupVideo();
         resizeObserver.disconnect();
         entranceObserver.disconnect();
         cards.forEach(revealCard);
@@ -143,6 +309,70 @@ const timelineEntries = getLocalizedTimeline(lang);
 </script>
 
 <style>
+  @media (width >= 64rem) and (prefers-reduced-motion: no-preference) {
+    .journey-layout:has(video:not([controls])) {
+      & > .journey-scene {
+        position: sticky;
+        grid-area: 1 / 1;
+        width: calc(50% - 3rem);
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      & :global(.journey-scene > .card-3d) {
+        transform: translateX(calc(100% + 6rem));
+      }
+
+      & > :global(.timeline) {
+        grid-area: 1 / 1;
+      }
+    }
+  }
+
+  @media (width < 64rem) and (height < 38rem) {
+    .journey-scene {
+      display: none;
+    }
+  }
+
+  @media (width < 64rem) and (height >= 38rem) and (prefers-reduced-motion: no-preference) {
+    .journey-layout {
+      --release-space: 21rem;
+      --scene-top: max(0.5rem, env(safe-area-inset-top));
+    }
+
+    @media (width >= 48rem) {
+      .journey-layout {
+        --scene-top: 6rem;
+      }
+    }
+
+    .journey-scene:has(video:not([controls])) {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-block: var(--scene-top) var(--release-space);
+      pointer-events: none;
+
+      &::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 -3rem calc(var(--release-space) - 1.5rem);
+        pointer-events: auto;
+        background: linear-gradient(to top, transparent, var(--background) 1.5rem);
+      }
+
+      & + :global(.timeline) {
+        margin-top: calc(-1 * var(--release-space));
+      }
+    }
+
+    .journey-layout :global(.timeline a) {
+      scroll-margin-top: calc(var(--scene-top) + 18svh);
+    }
+  }
+
   :global(.timeline-card[data-timeline-pending]) {
     opacity: 0;
   }

@@ -47,6 +47,7 @@ export interface UITranslations {
     eyebrow: string;
     title: string;
     subtitle: string;
+    video: string;
     present: string;
   };
   projects: {
