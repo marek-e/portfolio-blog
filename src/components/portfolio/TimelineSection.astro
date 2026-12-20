@@ -60,7 +60,12 @@ const timelineEntries = getLocalizedTimeline(lang);
     const videoCard = video.parentElement!;
     const scrub = window.matchMedia('(prefers-reduced-motion: no-preference)');
     const wide = window.matchMedia('(min-width: 64rem)');
+    const shortScreen = window.matchMedia('(width < 64rem) and (height < 38rem)');
     const rows = [...timeline.querySelectorAll<HTMLElement>('.timeline-item')];
+    const source = video.src;
+    const mediaRequest = new AbortController();
+    let mediaLoad: Promise<void> | undefined;
+    let mediaSource: string | undefined;
     const fps = 72;
     let animation = 0;
     let position = 0;
@@ -112,12 +117,12 @@ const timelineEntries = getLocalizedTimeline(lang);
 
     const sync = (now: number) => {
       animation = 0;
-      if (!scrub.matches) return;
+      if (!scrub.matches || shortScreen.matches) return;
 
       const bounds = layout.getBoundingClientRect();
       const pinned = scene.getBoundingClientRect();
       if (wide.matches) moveScene(now, bounds, pinned);
-      if (!video.duration || video.seeking) return;
+      if (!mediaSource || video.src !== mediaSource || !video.duration || video.seeking) return;
       const progress = (pinned.top - bounds.top) / (bounds.height - pinned.height);
       const target = Math.round(Math.min(1, Math.max(0, progress)) * (video.duration * fps - 1));
       const elapsed = lastUpdate ? now - lastUpdate : 16;
@@ -139,31 +144,60 @@ const timelineEntries = getLocalizedTimeline(lang);
       if (!animation) animation = requestAnimationFrame(sync);
     };
 
+    const loadMedia = async () => {
+      mediaLoad ??= (async () => {
+        try {
+          const response = await fetch(source, { signal: mediaRequest.signal });
+          if (!response.ok) throw new Error('Unable to load journey video');
+          const blob = await response.blob();
+          if (!mediaRequest.signal.aborted) mediaSource = URL.createObjectURL(blob);
+        } catch {
+          if (!mediaRequest.signal.aborted) mediaSource = source;
+        }
+      })();
+      await mediaLoad;
+      if (!mediaSource || !scrub.matches || shortScreen.matches || mediaRequest.signal.aborted)
+        return;
+
+      video.preload = 'auto';
+      if (video.src !== mediaSource) {
+        video.src = mediaSource;
+        video.load();
+      }
+      schedule();
+    };
+
     let listeners: AbortController | undefined;
     const observer = new IntersectionObserver(
       ([entry]) => {
         listeners?.abort();
         cancelAnimationFrame(animation);
         animation = 0;
-        if (!entry.isIntersecting || !scrub.matches) return;
+        if (!entry.isIntersecting || !scrub.matches || shortScreen.matches) return;
 
         lastFrame = -1;
         sceneCenter = undefined;
         listeners = new AbortController();
         const { signal } = listeners;
         video.addEventListener('loadedmetadata', schedule, { signal });
+        video.addEventListener('loadeddata', schedule, { signal });
         video.addEventListener('seeked', schedule, { signal });
         window.addEventListener('resize', schedule, { signal });
         window.addEventListener('scroll', schedule, { signal, passive: true });
-        video.preload = 'auto';
+        void loadMedia();
         schedule();
       },
       { rootMargin: '400px' }
     );
 
-    const updateMode = () => {
+    const updatePosition = () => {
       sceneCenter = undefined;
       videoCard.style.removeProperty('transform');
+      if (scrub.matches) schedule();
+    };
+
+    const updateMode = () => {
+      updatePosition();
       video.pause();
       video.controls = !scrub.matches;
       if (scrub.matches) {
@@ -176,14 +210,22 @@ const timelineEntries = getLocalizedTimeline(lang);
       }
     };
 
+    const pauseWhenHidden = () => {
+      if (shortScreen.matches) video.pause();
+    };
+
     updateMode();
-    wide.addEventListener('change', updateMode);
+    wide.addEventListener('change', updatePosition);
+    shortScreen.addEventListener('change', pauseWhenHidden);
     scrub.addEventListener('change', updateMode);
 
     return () => {
       observer.disconnect();
       listeners?.abort();
-      wide.removeEventListener('change', updateMode);
+      mediaRequest.abort();
+      if (mediaSource?.startsWith('blob:')) URL.revokeObjectURL(mediaSource);
+      wide.removeEventListener('change', updatePosition);
+      shortScreen.removeEventListener('change', pauseWhenHidden);
       scrub.removeEventListener('change', updateMode);
       cancelAnimationFrame(animation);
     };
