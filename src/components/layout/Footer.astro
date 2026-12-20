@@ -41,7 +41,7 @@ const groups = [
 
 <footer id="footer" class="illustrated-footer text-foreground overflow-clip">
   <div class="footer-scene relative isolate min-h-screen">
-    <div class="footer-art-viewport pointer-events-none absolute -z-10 h-screen" aria-hidden="true">
+    <div class="footer-art-viewport pointer-events-none absolute -z-10" aria-hidden="true">
       <div class="footer-art">
         <div class="footer-art-day"></div>
       </div>
@@ -175,11 +175,18 @@ const groups = [
 
 <style>
   .illustrated-footer {
-    --footer-art: url('/images/footer-day-v1.webp');
+    --footer-daylight: 1;
+    --footer-day: url('/images/footer-day.avif');
+    --footer-night: url('/images/footer-night.avif');
   }
 
   :global(.dark) .illustrated-footer {
-    --footer-art: url('/images/footer-night-v1.webp');
+    --footer-daylight: 0;
+  }
+
+  :global(.dark) .footer-art,
+  .footer-scene[data-theme-preview] .footer-art {
+    background-image: var(--footer-night);
   }
 
   .footer-scene {
@@ -198,38 +205,43 @@ const groups = [
   }
 
   .footer-art-viewport {
-    inset: auto 0 0;
+    --art-height: max(32rem, 30vw, min(64vh, 90vw));
+    --footer-sky: color-mix(in srgb, #f9dfd4 calc(var(--footer-daylight) * 100%), #132044);
+    inset: 0;
+    background: linear-gradient(transparent, 76%, var(--footer-sky)) top / 100%
+      calc(100% - var(--art-height) * 0.6) no-repeat var(--background);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-scene[data-theme-preview] .footer-art-viewport {
+      transition: background-color 180ms ease-out;
+    }
   }
 
   .footer-art {
     position: absolute;
-    inset: 0;
-    background: var(--footer-art) center bottom / cover no-repeat;
+    inset: auto 0 0;
+    height: var(--art-height);
+    background: var(--footer-day) center bottom / cover no-repeat;
     mask-image: linear-gradient(
       to bottom,
-      transparent 6%,
-      rgb(0 0 0 / 4%) 16%,
-      rgb(0 0 0 / 16%) 26%,
-      rgb(0 0 0 / 42%) 38%,
-      rgb(0 0 0 / 74%) 50%,
-      rgb(0 0 0 / 94%) 60%,
-      black 68%
+      transparent,
+      rgb(0 0 0 / 5%) 5%,
+      rgb(0 0 0 / 42%) 15%,
+      rgb(0 0 0 / 90%) 26%,
+      black 34%
     );
   }
 
   .footer-art-day {
     position: absolute;
     inset: 0;
-    background: url('/images/footer-day-v1.webp') center bottom / cover no-repeat;
-    opacity: 0;
-  }
-
-  .footer-scene[data-theme-preview] .footer-art {
-    background-image: url('/images/footer-night-v1.webp');
+    background: var(--footer-day) center bottom / cover no-repeat;
+    opacity: var(--footer-daylight);
   }
 
   .footer-content {
-    padding-bottom: 16rem;
+    padding-bottom: max(19rem, 24vw);
   }
 
   .footer-content,
@@ -269,6 +281,11 @@ const groups = [
   }
 
   @media (max-width: 767px) {
+    .illustrated-footer {
+      --footer-day: url('/images/footer-mobile-day.avif');
+      --footer-night: url('/images/footer-mobile-night.avif');
+    }
+
     .footer-utilities {
       grid-template-areas: 'theme' 'top' 'copyright';
       grid-template-columns: minmax(0, 1fr);
@@ -287,23 +304,21 @@ const groups = [
     }
 
     .footer-content {
-      padding-bottom: 14rem;
+      padding-bottom: 17rem;
     }
 
-    .footer-art-day {
-      background-position: 58% bottom;
+    .footer-art-viewport {
+      --art-height: 32rem;
     }
 
     .footer-art {
-      background-position: 58% bottom;
       mask-image: linear-gradient(
         to bottom,
-        transparent 6%,
-        rgb(0 0 0 / 4%) 24%,
-        rgb(0 0 0 / 16%) 44%,
-        rgb(0 0 0 / 42%) 48%,
-        rgb(0 0 0 / 82%) 54%,
-        black 64%
+        transparent,
+        rgb(0 0 0 / 4%) 5%,
+        rgb(0 0 0 / 32%) 12%,
+        rgb(0 0 0 / 88%) 21%,
+        black 26%
       );
     }
   }
