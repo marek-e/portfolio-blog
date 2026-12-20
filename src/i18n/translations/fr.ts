@@ -57,6 +57,7 @@ export const fr: UITranslations = {
   timeline: {
     eyebrow: '02 — Études & expériences',
     title: 'Mon parcours',
+    video: 'Melo et Orbi traversent la forêt, longent la côte et explorent les champs de lavande.',
     subtitle: "Les expériences qui ont façonné qui je suis aujourd'hui.",
     present: "Aujourd'hui",
   },

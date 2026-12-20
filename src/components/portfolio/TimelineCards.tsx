@@ -42,7 +42,7 @@ function TimelineLine({ count }: { count: number }) {
     <div
       aria-hidden="true"
       data-timeline-line=""
-      className="pointer-events-none absolute inset-y-2 left-5 w-10 -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_85%,transparent)] md:left-1/2 md:w-24"
+      className="pointer-events-none absolute inset-y-2 left-5 w-10 -translate-x-1/2 [mask-image:linear-gradient(to_bottom,black_85%,transparent)] md:left-12 md:w-24 lg:motion-safe:left-1/2"
     >
       <svg
         viewBox="0 0 96 1000"
@@ -192,19 +192,18 @@ function TimelineCard({
 
 export function TimelineCards({ entries, presentLabel, lang }: TimelineCardsProps) {
   return (
-    <div className="timeline relative mx-auto w-full max-w-[76rem]">
+    <div className="timeline relative min-w-0">
       <TimelineLine count={entries.length} />
-      <ol className="relative">
+      <ol className="relative lg:motion-safe:grid lg:motion-safe:gap-y-[29cqw]">
         {entries.map((entry, index) => {
-          const isLeft = index % 2 === 0;
           const accent = ACCENTS[index % ACCENTS.length].className;
 
           return (
             <li
               key={entry.id}
-              className="timeline-item relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-1 pb-8 last:pb-0 md:grid-cols-[1fr_6rem_1fr] md:gap-x-0 md:pb-16 md:not-first:-mt-8"
+              className="timeline-item relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-1 pb-8 last:pb-0 md:grid-cols-[6rem_minmax(0,1fr)] md:gap-x-0 md:pb-12 lg:motion-safe:grid-cols-[1fr_6rem_1fr] lg:motion-safe:pb-0"
             >
-              <div className="col-start-1 row-start-1 flex items-start justify-center pt-7 md:col-start-2">
+              <div className="flex items-start justify-center pt-7 lg:motion-safe:col-start-2 lg:motion-safe:row-start-1">
                 <span
                   data-timeline-year=""
                   className="bg-card ring-foreground/5 relative z-10 rounded-full shadow-sm ring-1"
@@ -221,8 +220,8 @@ export function TimelineCards({ entries, presentLabel, lang }: TimelineCardsProp
               </div>
               <div
                 className={cn(
-                  'timeline-card col-start-2 row-start-1 min-w-0',
-                  isLeft ? 'md:col-start-1' : 'md:col-start-3'
+                  'timeline-card min-w-0 lg:motion-safe:row-start-1',
+                  index % 2 === 0 ? 'lg:motion-safe:col-start-1' : 'lg:motion-safe:col-start-3'
                 )}
               >
                 <TimelineCard
