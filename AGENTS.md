@@ -40,6 +40,10 @@ export function ProjectModal() {
 }
 ```
 
+## Image generation
+
+For every image generation or edit, append the exact prompt to `output/imagegen/<asset>/prompts.md`. Include retries, ordered references, tool settings and export steps. Keep earlier prompts when regenerating an asset. Store source images separately and record their location. See the [footer example](output/imagegen/footer/prompts.md).
+
 ## Documentation
 
 - [docs/ASTRO-REACT.md](docs/ASTRO-REACT.md) - Island architecture, hydration, MDX patterns

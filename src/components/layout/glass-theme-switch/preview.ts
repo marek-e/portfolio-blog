@@ -1,19 +1,20 @@
 export function createFooterPreview(button: HTMLButtonElement, initial: number) {
   const scene = button.closest<HTMLElement>('.footer-scene');
-  const day = scene?.querySelector<HTMLElement>('.footer-art-day');
+  const viewport = scene?.querySelector<HTMLElement>('.footer-art-viewport');
   let disposed = false;
   let ready = false;
   let value = initial;
   const update = (next: number) => {
     value = next;
-    if (!ready || !scene || !day) return;
-    day.style.opacity = String(next);
+    if (!ready || !viewport) return;
+    viewport.style.setProperty('--footer-daylight', String(next));
   };
-  if (scene && day) {
+  if (scene && viewport) {
+    const prefix = window.matchMedia('(max-width: 767px)').matches ? 'footer-mobile' : 'footer';
     Promise.all(
-      ['/images/footer-day-v1.webp', '/images/footer-night-v1.webp'].map((src) => {
+      ['day', 'night'].map((theme) => {
         const image = new Image();
-        image.src = src;
+        image.src = `/images/${prefix}-${theme}.avif`;
         return image.decode();
       })
     )
@@ -29,9 +30,9 @@ export function createFooterPreview(button: HTMLButtonElement, initial: number) 
     update,
     destroy() {
       disposed = true;
-      if (!scene || !day) return;
+      if (!scene || !viewport) return;
       delete scene.dataset.themePreview;
-      day.style.removeProperty('opacity');
+      viewport.style.removeProperty('--footer-daylight');
     },
   };
 }
