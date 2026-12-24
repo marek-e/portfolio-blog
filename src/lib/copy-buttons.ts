@@ -19,6 +19,7 @@ export function initCopyButton(button: HTMLButtonElement | null) {
       status.textContent = button.ariaLabel = button.title = copied;
     } catch {
       button.removeAttribute('data-copied');
+      button.ariaLabel = button.title = label;
       window.getSelection()?.selectAllChildren(pre);
       status.textContent = french ? 'Copiez le texte sélectionné' : 'Copy the selected text';
     }

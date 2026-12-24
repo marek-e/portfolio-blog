@@ -258,7 +258,7 @@ const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
             class="older"
             hidden={i < 3}
             data-topics={post.topics.join(' ')}
-            data-tags={post.keys.join(' ')}
+            data-tags={JSON.stringify(post.keys)}
             data-search={[
               post.title,
               post.description,

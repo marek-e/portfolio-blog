@@ -15,6 +15,7 @@ export function initCatalog(root: HTMLElement) {
   const removeTag = root.querySelector<HTMLButtonElement>('.remove-tag')!;
   const archive = root.querySelector<HTMLElement>('.archive');
   const posts = Array.from(root.querySelectorAll<HTMLElement>('[data-search]'));
+  const postTags = new Map(posts.map((post) => [post, JSON.parse(post.dataset.tags!) as string[]]));
   const pager = root.querySelector<HTMLElement>('.pagination')!;
   const [previous, next] = pager.querySelectorAll('button');
   const languageLinks = document.querySelectorAll<HTMLAnchorElement>(
@@ -37,12 +38,12 @@ export function initCatalog(root: HTMLElement) {
     );
     const tagCounts = new Map<string, number>();
     for (const post of candidates) {
-      for (const key of post.dataset.tags!.split(' ')) {
+      for (const key of postTags.get(post)!) {
         tagCounts.set(key, (tagCounts.get(key) ?? 0) + 1);
       }
     }
     const matches = tag
-      ? candidates.filter((post) => post.dataset.tags!.split(' ').includes(tag))
+      ? candidates.filter((post) => postTags.get(post)!.includes(tag))
       : candidates;
     const paged = filtered ? matches : posts.slice(3);
     const pages = Math.max(1, Math.ceil(paged.length / pageSize));

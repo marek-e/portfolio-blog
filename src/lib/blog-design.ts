@@ -25,7 +25,8 @@ export function tagLabel(tag: string, lang: Lang) {
     slidev: 'Slidev',
     vue: 'Vue',
   };
-  return names[tagKey(tag)] ?? tag.replaceAll('-', ' ');
+  const key = tagKey(tag);
+  return Object.hasOwn(names, key) ? names[key] : tag.replaceAll('-', ' ');
 }
 
 export const tagVariants = {
@@ -49,7 +50,7 @@ const illustrations: Record<string, { cover: number; fr: string; en: string }> =
 };
 
 export function illustrationFor(slug: string) {
-  return illustrations[slug] ?? { cover: 5, fr: '', en: '' };
+  return Object.hasOwn(illustrations, slug) ? illustrations[slug] : { cover: 5, fr: '', en: '' };
 }
 
 export function postTopics(tags: string[]) {
