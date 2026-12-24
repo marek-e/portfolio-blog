@@ -26,7 +26,7 @@ export function initCatalog(root: HTMLElement) {
   let tag = params.get('tag') ?? '';
   let page = Number(params.get('page')) || 1;
   search.value = params.get('q') ?? '';
-  const pageSize = 2;
+  const pageSize = 4;
 
   function render() {
     const query = normalize(search.value.trim());
