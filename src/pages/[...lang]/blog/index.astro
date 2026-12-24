@@ -23,6 +23,18 @@ const posts = await getListedPosts(lang);
   description={t.blog.pageDescription}
   image={lang === 'en' ? '/en/og-image_blog.jpg' : '/og-image_blog.jpg'}
 >
+  <script is:inline slot="head">
+    {
+      const scene = document.createElement('link');
+      const night = document.documentElement.classList.contains('dark') ? '-night' : '';
+      const small = matchMedia('(max-width: 767px)').matches ? '-small' : '';
+      scene.rel = 'preload';
+      scene.as = 'image';
+      scene.fetchPriority = 'high';
+      scene.href = `/melo/melo-studio${night}${small}.webp`;
+      document.head.append(scene);
+    }
+  </script>
   <script
     is:inline
     slot="head"

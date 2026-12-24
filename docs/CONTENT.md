@@ -45,7 +45,7 @@ Markdown copy button in the reading tools and stop generating its `/blog/<slug>.
 
 Each post's postcard illustration lives with the post's other assets at
 `src/assets/blog/<slug>/postcard.webp` (1080×720, shared by the French and
-English versions). A post without one uses `src/assets/blog/postcard.webp`.
+English versions). A post without one uses `src/assets/blog/postcard.webp`. The build resizes each postcard to 240, 360, 540, 720 and 1080px and the page picks one by `srcset`.
 Stamp, tape and title highlight are set per slug in `src/lib/blog-design.ts`.
 
 ## File Naming

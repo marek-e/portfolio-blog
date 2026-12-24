@@ -8,6 +8,7 @@ import {
   SentIcon,
 } from '@hugeicons/core-free-icons';
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import { Icon } from '@/components/shared/Icon';
 import { getLangFromUrl, getTranslations } from '@/i18n';
 import { illustrationFor } from '@/lib/blog-design';
@@ -23,7 +24,12 @@ const images = import.meta.glob<ImageMetadata>('/src/assets/blog/*/postcard.webp
   eager: true,
   import: 'default',
 });
-const image = images[`/src/assets/blog/${slug}/postcard.webp`] ?? defaultImage;
+const image = await getImage({
+  src: images[`/src/assets/blog/${slug}/postcard.webp`] ?? defaultImage,
+  widths: [240, 360, 540, 720, 1080],
+  format: 'webp',
+  quality: 80,
+});
 const stampId = `postmark-${slug}`;
 const stamp = [
   { icon: Coffee02Icon, ink: 'text-pastel-peach-ink' },
@@ -56,7 +62,11 @@ const stampedDate = date
     <span class="window">
       <img
         src={image.src}
+        srcset={image.srcSet.attribute}
+        sizes={variant === 'thumbnail' ? '160px' : '(max-width: 540px) 92vw, 480px'}
         loading={variant === 'article' ? 'eager' : 'lazy'}
+        fetchpriority={variant === 'article' ? 'high' : undefined}
+        decoding="async"
         width="1080"
         height="720"
         alt=""
@@ -143,8 +153,28 @@ const stampedDate = date
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) entry.target.toggleAttribute('data-rest', !entry.isIntersecting);
     });
-    document.querySelectorAll('[data-scene]').forEach((scene) => observer.observe(scene));
-    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    const arrivals = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.setAttribute('data-seen', '');
+          arrivals.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '800px' }
+    );
+    document.querySelectorAll('[data-scene]').forEach((scene) => {
+      observer.observe(scene);
+      arrivals.observe(scene);
+    });
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        observer.disconnect();
+        arrivals.disconnect();
+      },
+      { once: true }
+    );
   });
 </script>
 <style>

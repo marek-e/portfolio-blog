@@ -78,6 +78,11 @@ const feed = getTranslatedPath(lang)('/rss.xml');
     --scene: url('/images/blog/letters-night.webp');
     --letter-paper: #211d43;
   }
+  @media (scripting: enabled) {
+    :global(html) .post-office:not([data-seen]) {
+      --scene: none;
+    }
+  }
   .meadow {
     position: absolute;
     inset: 0;

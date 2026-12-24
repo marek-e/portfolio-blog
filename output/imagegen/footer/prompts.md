@@ -232,3 +232,30 @@ Apply the saved displacement map to each uncompressed night composite before the
 magick desktop-source.png \( desktop-alignment.png -filter Cubic -resize '4332x1444!' \) -virtual-pixel edge -interpolate Catrom -compose Displace -define compose:args=15.9375x15.9375 -composite desktop-aligned.png
 magick mobile-source.png \( mobile-alignment.png -filter Cubic -resize '3000x2000!' \) -virtual-pixel edge -interpolate Catrom -compose Displace -define compose:args=15.9375x15.9375 -composite mobile-aligned.png
 ```
+
+## Blog masthead crops
+
+Blog posts show only the top band of the landscape behind the title. These crops replace the full footer scenes there. Sources are the final footer exports in `public/images/`; outputs are in `public/images/blog/`. Run with Pillow 13 from the repository root.
+
+```python
+from PIL import Image
+
+for theme in ('day', 'night'):
+    scene = Image.open(f'public/images/footer-{theme}.avif').convert('RGB')
+    scene.crop((722, 0, 3610, 542)).resize((2560, 480), Image.LANCZOS).save(
+        f'public/images/blog/masthead-{theme}.webp', 'WEBP', quality=78, method=6
+    )
+    scene = Image.open(f'public/images/footer-mobile-{theme}.avif').convert('RGB')
+    scene.crop((1000, 0, 2000, 600)).save(
+        f'public/images/blog/masthead-mobile-{theme}.webp', 'WEBP', quality=78, method=6
+    )
+```
+
+The post byline avatar is a crop of `public/images/portrait-pearl-v3-card.webp`:
+
+```python
+portrait = Image.open('public/images/portrait-pearl-v3-card.webp')
+portrait.crop((0, 0, 512, 304)).resize((172, 102), Image.LANCZOS).save(
+    'public/images/blog/author.webp', 'WEBP', quality=84, method=6
+)
+```

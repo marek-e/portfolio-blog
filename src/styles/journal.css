@@ -51,6 +51,7 @@ body:has(> .journal) {
   --wash: #ffe7c7;
   --tag-hover: color-mix(in srgb, var(--mdx-accent) 70%, var(--paper));
   --landscape: var(--footer-day);
+  --masthead: url('/images/blog/masthead-day.webp');
 }
 .journal {
   background: linear-gradient(transparent, var(--background)) bottom / 100% 4rem no-repeat
@@ -68,6 +69,15 @@ body:has(> .journal) {
   --wash: #382e50;
   --tag-hover: color-mix(in srgb, var(--mdx-accent) 34%, var(--paper));
   --landscape: var(--footer-night);
+  --masthead: url('/images/blog/masthead-night.webp');
+}
+@media (max-width: 767px) {
+  body:has(> .journal) {
+    --masthead: url('/images/blog/masthead-mobile-day.webp');
+  }
+  .dark body:has(> .journal) {
+    --masthead: url('/images/blog/masthead-mobile-night.webp');
+  }
 }
 body:has(> .journal) .btn-ghost:not(:disabled) {
   &:is(:focus-visible, :active, [aria-expanded='true']) {

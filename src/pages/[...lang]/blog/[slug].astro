@@ -96,6 +96,18 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
   description={post.data.description}
   image={new URL(`${Astro.url.pathname.replace(/\/$/, '')}/og.jpg`, Astro.site).toString()}
 >
+  <script is:inline slot="head">
+    {
+      const backdrop = document.createElement('link');
+      const theme = document.documentElement.classList.contains('dark') ? 'night' : 'day';
+      const mobile = matchMedia('(max-width: 767px)').matches ? '-mobile' : '';
+      backdrop.rel = 'preload';
+      backdrop.as = 'image';
+      backdrop.fetchPriority = 'high';
+      backdrop.href = `/images/blog/masthead${mobile}-${theme}.webp`;
+      document.head.append(backdrop);
+    }
+  </script>
   <script
     is:inline
     slot="head"
@@ -464,7 +476,7 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
     position: relative;
     background:
       linear-gradient(180deg, var(--paper), transparent 25%, var(--paper) min(90%, 460px)),
-      var(--landscape) center top/max(100%, 3840px) auto no-repeat;
+      var(--masthead) center top/max(66.667%, 2560px) auto no-repeat;
   }
   .opening,
   .reading {
@@ -510,7 +522,7 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
     aspect-ratio: 1;
     border-radius: 48% 52% 54% 46% / 54% 47% 53% 46%;
     background:
-      url('/images/portrait-pearl-v3-card.webp') center top / 169% auto no-repeat,
+      url('/images/blog/author.webp') center top / 169% auto no-repeat,
       linear-gradient(125deg, color-mix(in srgb, var(--marker) 32%, var(--paper)), var(--wash));
   }
   .portrait::after {
@@ -981,9 +993,9 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
     .masthead {
       background-size:
         100% 100%,
-        auto 280%;
+        auto 84%;
       background-image:
-        linear-gradient(180deg, var(--paper), transparent 21%, var(--paper) 69%), var(--landscape);
+        linear-gradient(180deg, var(--paper), transparent 21%, var(--paper) 69%), var(--masthead);
     }
     .opening {
       width: 89%;
