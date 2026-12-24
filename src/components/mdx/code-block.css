@@ -59,6 +59,11 @@
   top: 43px;
   right: 6px;
   color: var(--foreground);
+  --copy-fill: var(--radiant-3);
+}
+
+.dark .code-copy {
+  --copy-fill: var(--mdx-ink);
 }
 
 .code-copy::before,
@@ -86,7 +91,7 @@
 .code-copy:is(:focus-visible, :active, [data-copied]) {
   color: var(--background);
   &::before {
-    background: var(--mdx-ink);
+    background: var(--copy-fill);
   }
 }
 
@@ -95,7 +100,7 @@
     color: var(--background);
   }
   .code-copy:hover::before {
-    background: var(--mdx-ink);
+    background: var(--copy-fill);
   }
 }
 
