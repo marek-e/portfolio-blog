@@ -14,10 +14,26 @@ const { className, class: classAttr, ...rest } = Astro.props;
   const motionVideos = () =>
     document.querySelectorAll<HTMLVideoElement>('video[data-motion-autoplay]');
 
+  const inView = new WeakSet<Element>();
+  const play = (video: HTMLVideoElement) => {
+    if (stillness.matches || !inView.has(video)) video.pause();
+    else video.play().catch(() => {});
+  };
+  const watcher = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+        play(entry.target as HTMLVideoElement);
+      }
+    },
+    { rootMargin: '200px' }
+  );
+
   const sync = () => {
     for (const video of motionVideos()) {
-      if (stillness.matches) video.pause();
-      else video.play().catch(() => {});
+      watcher.observe(video);
+      play(video);
     }
   };
 

@@ -4,12 +4,8 @@
     opacity: 0;
   }
   6.25%,
-  88% {
-    opacity: 1;
-  }
-  95%,
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
@@ -19,12 +15,8 @@
     opacity: 0;
   }
   24.58%,
-  88% {
-    opacity: 1;
-  }
-  95%,
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
@@ -34,12 +26,8 @@
     opacity: 0;
   }
   42.92%,
-  88% {
-    opacity: 1;
-  }
-  95%,
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
@@ -49,12 +37,8 @@
     opacity: 0;
   }
   61.25%,
-  88% {
-    opacity: 1;
-  }
-  95%,
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
@@ -130,26 +114,22 @@
     opacity: 0;
   }
   75%,
-  88% {
-    opacity: 1;
-  }
-  95%,
   100% {
-    opacity: 0;
+    opacity: 1;
   }
 }
 
 .cg-row-0 {
-  animation: cg-row-0 12s linear infinite;
+  animation: cg-row-0 12s linear forwards;
 }
 .cg-row-1 {
-  animation: cg-row-1 12s linear infinite;
+  animation: cg-row-1 12s linear forwards;
 }
 .cg-row-2 {
-  animation: cg-row-2 12s linear infinite;
+  animation: cg-row-2 12s linear forwards;
 }
 .cg-row-3 {
-  animation: cg-row-3 12s linear infinite;
+  animation: cg-row-3 12s linear forwards;
 }
 
 .cg-drop-1,
@@ -159,8 +139,8 @@
 .cg-grow-2,
 .cg-grow-3 {
   animation-duration: 12s;
-  animation-iteration-count: infinite;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-fill-mode: forwards;
+  animation-timing-function: var(--ease-out);
 }
 .cg-drop-1 {
   animation-name: cg-drop-1;
@@ -187,10 +167,10 @@
 }
 
 .cg-total {
-  animation: cg-total 12s linear infinite;
+  animation: cg-total 12s linear forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .cg-row-0,
   .cg-row-1,
   .cg-row-2,

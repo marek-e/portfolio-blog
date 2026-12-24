@@ -16,11 +16,17 @@ export function CodeToggle({
 }: CodeToggleProps) {
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
+  const [immediate, setImmediate] = useState(false);
+
   return (
-    <div className="not-prose border-pastel-lilac/60 dark:border-pastel-lilac/20 my-6 overflow-hidden rounded-lg border">
+    <div className="not-prose border-mdx-accent dark:border-mdx-accent/40 my-6 overflow-hidden rounded-lg border">
       <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="bg-pastel-lilac/20 hover:bg-pastel-lilac/35 dark:bg-pastel-lilac/8 dark:hover:bg-pastel-lilac/14 flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left transition-colors"
+        type="button"
+        onClick={(event) => {
+          setImmediate(event.detail === 0);
+          setIsOpen((open) => !open);
+        }}
+        className="bg-mdx-accent/40 hover:bg-mdx-accent/60 dark:bg-mdx-accent/15 dark:hover:bg-mdx-accent/22 text-mdx-ink flex w-full cursor-pointer items-center justify-between px-4 py-3 text-left transition-colors"
         aria-expanded={isOpen}
       >
         <span className="font-medium">{title}</span>
@@ -28,20 +34,23 @@ export function CodeToggle({
           icon={ArrowDown01Icon}
           strokeWidth={2}
           className={cn(
-            'size-5 motion-safe:transition-transform motion-safe:duration-300',
-            isOpen && 'rotate-180'
+            'size-5 transition-transform ease-out motion-reduce:transition-none',
+            isOpen ? 'duration-(--motion-standard)' : 'duration-(--motion-quick)',
+            isOpen && '-scale-y-100',
+            immediate && 'transition-none'
           )}
         />
       </button>
       <div
         className={cn(
-          'grid motion-safe:transition-all motion-safe:duration-300',
-          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+          'grid transition-[grid-template-rows] ease-out motion-reduce:transition-none',
+          isOpen ? 'duration-(--motion-standard)' : 'duration-(--motion-quick)',
+          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+          immediate && 'transition-none'
         )}
+        inert={!isOpen}
       >
-        <div className="overflow-hidden **:data-language-header:hidden **:data-pre:my-0! **:data-pre:rounded-none **:data-pre:border-x-0 **:data-pre:border-b-0 **:data-pre:shadow-none">
-          {children}
-        </div>
+        <div className="min-h-0 overflow-hidden **:data-pre:mx-3 **:data-pre:my-4">{children}</div>
       </div>
     </div>
   );

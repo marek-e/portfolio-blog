@@ -176,8 +176,6 @@ const groups = [
 <style>
   .illustrated-footer {
     --footer-daylight: 1;
-    --footer-day: url('/images/footer-day.avif');
-    --footer-night: url('/images/footer-night.avif');
   }
 
   :global(.dark) .illustrated-footer {
@@ -281,11 +279,6 @@ const groups = [
   }
 
   @media (max-width: 767px) {
-    .illustrated-footer {
-      --footer-day: url('/images/footer-mobile-day.avif');
-      --footer-night: url('/images/footer-mobile-night.avif');
-    }
-
     .footer-utilities {
       grid-template-areas: 'theme' 'top' 'copyright';
       grid-template-columns: minmax(0, 1fr);

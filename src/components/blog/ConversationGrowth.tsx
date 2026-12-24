@@ -5,6 +5,7 @@ type Lang = 'en' | 'fr';
 
 const STRINGS = {
   en: {
+    replay: 'Replay animation',
     request: 'Request',
     prefixLong: 'tools + system + CLAUDE.md',
     prefixShort: 'system',
@@ -16,6 +17,7 @@ const STRINGS = {
     aria: 'Four requests drawn as growing bars. Each one repeats everything the previous request sent, then adds one new turn.',
   },
   fr: {
+    replay: 'Revoir l’animation',
     request: 'Requête',
     prefixLong: 'outils + système + CLAUDE.md',
     prefixShort: 'système',
@@ -65,7 +67,7 @@ export function ConversationGrowth({ lang = 'en' }: { lang?: Lang }) {
   const t = STRINGS[lang];
 
   return (
-    <figure className="not-prose my-8">
+    <figure data-rest="" data-scene="" className="not-prose my-8">
       <div
         role="img"
         aria-label={t.aria}
@@ -128,6 +130,14 @@ export function ConversationGrowth({ lang = 'en' }: { lang?: Lang }) {
       </div>
       <figcaption className="text-muted-foreground mt-2 text-center text-sm">
         {t.caption}
+        <button
+          type="button"
+          data-replay=""
+          hidden
+          className="text-foreground mx-auto block min-h-11 cursor-pointer underline underline-offset-4 motion-reduce:hidden"
+        >
+          {t.replay}
+        </button>
       </figcaption>
     </figure>
   );

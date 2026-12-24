@@ -60,6 +60,7 @@ import {
   BreadcrumbSeparator,
   BreadcrumbEllipsis,
 } from '@/components/ui/breadcrumb';
+import { CodeBlock } from '@/components/mdx/CodeBlock';
 import { PastelCard, PastelCards } from '@/components/mdx/PastelCard';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { Icon } from '@/components/shared/Icon';
@@ -100,13 +101,13 @@ function Caption({ children }: { children: ReactNode }) {
 }
 
 const pastels = [
-  { name: 'Peach', fr: 'Pêche', token: 'pastel-peach', className: 'bg-pastel-peach' },
-  { name: 'Rose', fr: 'Rose', token: 'pastel-rose', className: 'bg-pastel-rose' },
-  { name: 'Lilac', fr: 'Lilas', token: 'pastel-lilac', className: 'bg-pastel-lilac' },
-  { name: 'Sky', fr: 'Ciel', token: 'pastel-sky', className: 'bg-pastel-sky' },
-  { name: 'Mint', fr: 'Menthe', token: 'pastel-mint', className: 'bg-pastel-mint' },
-  { name: 'Butter', fr: 'Beurre', token: 'pastel-butter', className: 'bg-pastel-butter' },
-];
+  { name: 'Peach', fr: 'Pêche', tone: 'peach', className: 'bg-pastel-peach' },
+  { name: 'Rose', fr: 'Rose', tone: 'rose', className: 'bg-pastel-rose' },
+  { name: 'Lilac', fr: 'Lilas', tone: 'lilac', className: 'bg-pastel-lilac' },
+  { name: 'Sky', fr: 'Ciel', tone: 'sky', className: 'bg-pastel-sky' },
+  { name: 'Mint', fr: 'Menthe', tone: 'mint', className: 'bg-pastel-mint' },
+  { name: 'Butter', fr: 'Beurre', tone: 'butter', className: 'bg-pastel-butter' },
+] as const;
 
 const semanticTokens = [
   'background',
@@ -133,6 +134,7 @@ export function DesignSystemPreview({
   lang: Lang;
   ageAtBuild: number;
 }) {
+  const [pressedTone, setPressedTone] = useState<(typeof pastels)[number]['tone'] | null>('rose');
   const [inputValue, setInputValue] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const text = (fr: string, en: string) => (lang === 'fr' ? fr : en);
@@ -179,9 +181,9 @@ export function DesignSystemPreview({
             <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-6">
               {pastels.map((swatch) => (
                 <ColorSwatch
-                  key={swatch.token}
+                  key={swatch.tone}
                   name={text(swatch.fr, swatch.name)}
-                  token={swatch.token}
+                  token={`pastel-${swatch.tone}`}
                   lang={lang}
                 />
               ))}
@@ -465,6 +467,14 @@ export function DesignSystemPreview({
               <Link href={translatePath('/cv')} variant="pastel" className="min-h-11">
                 {text('Voir mon CV', 'View my CV')}
               </Link>
+              <Link
+                href={`${translatePath('/blog')}#article-search`}
+                variant="pastel"
+                className="min-h-11"
+              >
+                <Icon icon={Search01Icon} className="btn-icon-search" aria-hidden="true" />
+                {text('Rechercher', 'Search')}
+              </Link>
               <Button variant="ghost" className="min-h-11">
                 Ghost
               </Button>
@@ -497,6 +507,29 @@ export function DesignSystemPreview({
             </div>
           </Specimen>
           <Specimen
+            title={text('Les boutons pastel doux', 'Soft pastel buttons')}
+            description={text(
+              'Ces boutons servent à filtrer les articles du blog. Choisissez une couleur pour voir son état actif, puis cliquez à nouveau pour la désélectionner.',
+              'The blog uses these buttons for category filters. Select a colour to see its pressed state, then select it again to clear it.'
+            )}
+          >
+            <div className="flex flex-wrap gap-4">
+              {pastels.map(({ tone, name, fr }) => (
+                <Button
+                  key={tone}
+                  variant="soft-pastel"
+                  tone={tone}
+                  size="lg"
+                  aria-pressed={pressedTone === tone}
+                  onClick={() => setPressedTone(pressedTone === tone ? null : tone)}
+                >
+                  <Icon icon={SparklesIcon} className="size-5" aria-hidden="true" />
+                  {text(fr, name)}
+                </Button>
+              ))}
+            </div>
+          </Specimen>
+          <Specimen
             title={text('Les boutons de verre', 'Glass buttons')}
             description={text(
               "Pour les appels à l'action de l'accueil et les liens sociaux du contact. Le libellé reste immobile au survol.",
@@ -513,7 +546,7 @@ export function DesignSystemPreview({
               <Button3D size="sm">SM</Button3D>
               <Button3D>MD</Button3D>
               <Button3D variant="secondary" size="icon" aria-label={text('Rechercher', 'Search')}>
-                <Icon icon={Search01Icon} />
+                <Icon icon={Search01Icon} className="btn-icon-search" />
               </Button3D>
               <Button3D disabled>{text('Désactivé', 'Disabled')}</Button3D>
             </div>
@@ -815,7 +848,7 @@ export function DesignSystemPreview({
                 <CardFooter>
                   <Link href={translatePath('/blog')} variant="pastel" className="min-h-11">
                     {text('Lire le blog', 'Read the blog')}
-                    <Icon icon={ArrowRight01Icon} aria-hidden="true" />
+                    <Icon icon={ArrowRight01Icon} className="btn-icon-forward" aria-hidden="true" />
                   </Link>
                 </CardFooter>
               </Card>
@@ -838,6 +871,9 @@ export function DesignSystemPreview({
                 </CardContent>
               </Card>
             </div>
+          </Specimen>
+          <Specimen title={text('Les blocs de code', 'Code blocks')}>
+            <CodeBlock language="bash" code='claude -p "hello" --output-format json' />
           </Specimen>
           <Specimen title={text('Les encadrés pastel', 'Pastel cards')}>
             <PastelCards>

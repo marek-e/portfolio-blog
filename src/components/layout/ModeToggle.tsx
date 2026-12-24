@@ -8,11 +8,12 @@ import '@/styles/mode-toggle.css';
 export function ModeToggle({ label = 'Toggle theme' }: { label?: string }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event: React.MouseEvent) => {
     const next = getTheme() === 'dark' ? 'light' : 'dark';
     const toggleClass = () => applyTheme(next);
 
     if (
+      event.detail === 0 ||
       !document.startViewTransition ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {

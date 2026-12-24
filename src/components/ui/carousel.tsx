@@ -197,7 +197,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowLeft04Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowLeft04Icon} className="btn-icon-back" strokeWidth={2} />
       <span className="sr-only">Previous slide</span>
     </Button3D>
   );
@@ -227,7 +227,7 @@ function CarouselNext({
       onClick={scrollNext}
       {...props}
     >
-      <HugeiconsIcon icon={ArrowRight04Icon} strokeWidth={2} />
+      <HugeiconsIcon icon={ArrowRight04Icon} className="btn-icon-forward" strokeWidth={2} />
       <span className="sr-only">Next slide</span>
     </Button3D>
   );

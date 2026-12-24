@@ -53,7 +53,6 @@ const t = getTranslations(lang);
           class={buttonVariants({
             variant: 'pastel',
             size: 'lg',
-            animation: 'scale',
             className: 'cursor-pointer',
           })}
           aria-label={t.cv.downloadPdf}
@@ -61,7 +60,7 @@ const t = getTranslations(lang);
           <span class="button-pastel-border" aria-hidden="true">
             <span class="button-pastel-colours"></span>
           </span>
-          <HugeiconsIcon icon={PrinterIcon} className="size-4" />
+          <HugeiconsIcon icon={PrinterIcon} className="btn-icon-print size-4" />
           {t.cv.downloadPdf}
         </button>
       </div>

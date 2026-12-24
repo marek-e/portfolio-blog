@@ -86,14 +86,6 @@
   transition: opacity 160ms var(--ease-out);
 }
 
-.project-card-actions .btn-pastel::after {
-  transition: opacity 160ms var(--ease-out);
-}
-
-.project-card-actions .button-pastel-colours {
-  transition-duration: 160ms;
-}
-
 .project-card-actions a:focus-visible::after {
   transition: none;
 }
@@ -195,10 +187,6 @@
   .project-card-actions .btn-radiant:hover::after {
     opacity: 1;
     transform: none;
-  }
-
-  .project-card-actions .btn-pastel:hover::after {
-    opacity: 0.1;
   }
 }
 

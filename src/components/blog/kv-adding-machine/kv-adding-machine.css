@@ -276,10 +276,6 @@
   transition: background-color 120ms ease;
 }
 
-.kvam-button:hover {
-  background: var(--muted);
-}
-
 .kvam-button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

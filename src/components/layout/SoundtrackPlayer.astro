@@ -22,7 +22,7 @@ const labels = getTranslations(getLangFromUrl(Astro.url)).hero.music;
   data-playing="false"
   hidden
 >
-  <SoundtrackStopButton client:load label={labels.stop} />
+  <SoundtrackStopButton client:idle label={labels.stop} />
 </div>
 
 <script>

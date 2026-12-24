@@ -1,0 +1,266 @@
+---
+import type { categories } from '@/lib/blog-design';
+
+interface Props {
+  name: keyof typeof categories | 'search' | 'tag' | 'calendar' | 'clock';
+  class?: string;
+  small?: boolean;
+}
+
+const { name, small = false } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  class={Astro.props.class}
+  viewBox="0 0 40 40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={small ? 2.8 : 2}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {
+    name === 'ai' && (
+      <g transform="rotate(-8 20 20)">
+        <path d="M18 13l-1-6M7 20q-6-1-4 8l4 1m26-10q6-1 4 8l-4 1" />
+        <circle cx="17" cy="5" r="2.5" fill="currentColor" />
+        <path
+          fill="var(--paper)"
+          d="M7 18Q8 12 16 13l11 .2q6 0 6 7l-.3 9Q32 35 25 35l-12-.4Q6 34 6.5 26Z"
+        />
+        <path d="M14 21v3" stroke-width="3.6" />
+        <path class="eye" d="M25 21v3" stroke-width="3.6" />
+        {!small && <path class="wink" d="m27 20-4 2.5 4 1.5" />}
+        <path d="M17 28q3 3.5 6-.4" />
+        {!small && (
+          <path
+            class="twinkle"
+            d="M30 2q0 5 5 5-5 0-5 5-1-5-5-5 5-1 5-5Z"
+            fill="currentColor"
+            stroke-width="1"
+          />
+        )}
+      </g>
+    )
+  }
+  {
+    name === 'web' && (
+      <g transform="rotate(-3 20 20)">
+        <rect class="screen" x="3" y="7" width="34" height="26" rx="4" fill="var(--paper)" />
+        <path class="browser-bar" d="M3 15h34" />
+        {!small && (
+          <>
+            <path class="browser-dots" d="M8 11h.1m4 0h.1m4 0h.1" />
+            <path class="home-bar" d="M18 33h4" />
+          </>
+        )}
+        <path class="brackets" d="m15 19-4 4 4 4m10-8 4 4-4 4m-3-10-4 12" />
+      </g>
+    )
+  }
+  {
+    name === 'tools' && (
+      <g transform="rotate(3 20 20)">
+        <g class="lid">
+          <path fill="var(--paper)" d="M4 23v-5q0-4 4-4h24q4 0 4 4v5Z" />
+          <path d="M14 14v-3q0-3 3-3h6q3 0 3 3v3" />
+        </g>
+        {!small && (
+          <g class="tool-pair" fill="var(--paper)">
+            <path class="wrench" d="M10 24V15Q4 10 9 5l2 5h4l2-5q5 6-1 10v9Z" />
+            <g class="driver">
+              <path d="M24 24l1-13 3-6 3 6-1 13Z" />
+              <path d="M25 12h6" stroke-width="1.55" />
+            </g>
+          </g>
+        )}
+        <path fill="var(--paper)" d="M4 22h32l-.5 10q0 3-4 3H8q-4 0-4-3Z" />
+        <path fill="var(--paper)" d="M16 21h8v6h-8Z" />
+        {!small && <path d="M9 31h9" stroke-width="1.55" />}
+      </g>
+    )
+  }
+  {
+    name === 'learning' && (
+      <g transform="rotate(-6 20 20)">
+        <path d="M5 11l-2 1-.2 20Q11 30 20 35q8-5 17-3l-.2-21-2-1" />
+        <path
+          fill={small ? 'none' : 'var(--paper)'}
+          d="M20 11Q12 5 5 7l1 21q7-1 14 5 5-6 14-5l1-21q-8-2-15 4Z"
+        />
+        <path d="M20 11v22" />
+        {small ? (
+          <path d="M26 8v11l2-3 3 2V7" />
+        ) : (
+          <>
+            <path
+              d="M10 14q3 0 6 2m-6 3 5 2m-5 3 3 1M24 15l7-2m-7 7 6-2m-6 7 4-2"
+              stroke-width="1.5"
+            />
+            <g class="leaf">
+              <path d="M20 11q7-6 15-4l-1 21q-9-1-14 5Z" fill="var(--paper)" />
+              <path d="M26 8v11l2-3 3 2V7" />
+              <path d="M24 23l5-1" stroke-width="1.5" />
+            </g>
+          </>
+        )}
+      </g>
+    )
+  }
+  {
+    name === 'security' && (
+      <g transform="rotate(7 20 20)">
+        <path class="shackle" d="M10 16C8-1 30-2 29 15m-14 1c-1-11 10-12 9 0" />
+        <path fill="var(--paper)" d="M8 18q0-3 4-3l16-.5q5 0 5 4l-.5 14q0 3-4 3L11 36q-4 0-4-4Z" />
+        <path
+          class="keyhole"
+          fill="currentColor"
+          d="M19 26a3 3 0 1 1 2 0l1 4h-4Z"
+          stroke-width="1.5"
+        />
+        {!small && <path class="verified" d="m14 25 4 4 8-9" stroke-width="3" />}
+        {!small && <path d="m33 9 3-4m-2 7 4-1M6 12 2 9m9 20v3l3 .2" stroke-width="1.6" />}
+      </g>
+    )
+  }
+  {
+    name === 'search' && (
+      <path d="M17 4C-1 3-1 31 17 30 35 29 33 4 16 4m10 22 9 10 2-2-10-9M10 15q1-4 5-5" />
+    )
+  }
+  {
+    name === 'tag' && (
+      <g transform="rotate(-5 20 20)">
+        <path d="M6 6 20 5l16 16q2 2 0 4L25 36q-2 2-4 0L5 20Z" />
+        <circle cx="14" cy="14" r="3" />
+      </g>
+    )
+  }
+  {
+    name === 'calendar' && (
+      <g transform="rotate(-4 20 20)">
+        <path d="M5 11Q5 7 10 7l21 .5q5 0 4 5L34 32q0 4-4 4L9 35q-5 0-5-5ZM13 3v8m14-8v8M5 16l29 .5" />
+        <path stroke-width="4" d="M12 23h.1m7.8 0h.1m7.7 0h.1M12 29h.1m7.8 0h.1" />
+      </g>
+    )
+  }
+  {name === 'clock' && <path d="M20 4C-2 4-1 37 21 36 42 35 41 3 19 4m1 7-.5 10 7 4" />}
+</svg>
+
+<style>
+  .tool-pair {
+    clip-path: inset(0 0 17px) view-box;
+  }
+  .wrench,
+  .driver {
+    transform: translateY(18px);
+  }
+  .home-bar,
+  .wink,
+  .verified {
+    opacity: 0;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .eye,
+    .wink,
+    .keyhole {
+      transition: opacity var(--motion-feedback) var(--ease-out);
+    }
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform var(--motion-standard) var(--ease-spring);
+    }
+    .screen,
+    .browser-bar,
+    .brackets {
+      transform-origin: 20px 20px;
+      transition: transform var(--motion-expressive) ease;
+    }
+    :global([data-topic]) .screen {
+      vector-effect: non-scaling-stroke;
+    }
+    .browser-dots,
+    .home-bar {
+      transition: opacity var(--motion-press) var(--ease-out);
+    }
+    .lid {
+      transform-origin: 20px 22px;
+      transition: transform var(--motion-standard) ease;
+    }
+    .wrench,
+    .driver {
+      transition: transform var(--motion-quick) ease;
+    }
+    .wrench {
+      transform-origin: 13px 22px;
+    }
+    .driver {
+      transform-origin: 27px 22px;
+    }
+    .leaf {
+      transform-origin: 20px 21px;
+      transition: transform var(--motion-expressive) linear;
+    }
+    .shackle {
+      transition: transform var(--motion-press) var(--ease-out);
+    }
+    .verified {
+      clip-path: inset(0 100% 0 0);
+      transition:
+        opacity var(--motion-feedback) var(--ease-out),
+        clip-path var(--motion-quick) var(--ease-out);
+    }
+    :global([data-topic]:enabled:hover) {
+      .eye,
+      .keyhole {
+        opacity: 0;
+      }
+      .wink {
+        opacity: 1;
+      }
+      .twinkle {
+        transform: scale(1.35);
+      }
+      .screen {
+        transform: scale(0.647, 1.308);
+      }
+      .browser-bar {
+        transform: translateY(-6px) scaleX(0.647);
+      }
+      .browser-dots {
+        opacity: 0;
+      }
+      .brackets {
+        transform: translateY(-2px) scale(0.68);
+      }
+      .home-bar {
+        opacity: 1;
+        transition-delay: var(--motion-feedback);
+      }
+      .lid {
+        transform: scaleY(0.29);
+      }
+      .wrench {
+        transform: rotate(-12deg);
+        transition-delay: calc(var(--motion-feedback) / 2);
+      }
+      .driver {
+        transform: rotate(12deg);
+        transition-delay: var(--motion-feedback);
+      }
+      .leaf {
+        transform: perspective(60px) rotateY(-180deg);
+      }
+      .shackle {
+        transform: translateY(3px);
+      }
+      .verified {
+        opacity: 1;
+        clip-path: inset(0);
+        transition-delay: var(--motion-feedback);
+      }
+    }
+  }
+</style>

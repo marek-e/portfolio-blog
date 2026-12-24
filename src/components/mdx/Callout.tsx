@@ -44,10 +44,9 @@ const variantConfig: Record<
   },
   tip: {
     icon: Bulb,
-    classes:
-      'bg-pastel-lilac/40 border-pastel-lilac dark:bg-pastel-lilac/15 dark:border-pastel-lilac/40',
-    iconBadge: 'bg-pastel-lilac text-pastel-lilac-ink dark:bg-pastel-lilac/20',
-    titleColor: 'text-pastel-lilac-ink',
+    classes: 'bg-mdx-accent/40 border-mdx-accent dark:bg-mdx-accent/15 dark:border-mdx-accent/40',
+    iconBadge: 'bg-mdx-accent text-mdx-ink dark:bg-mdx-accent/20',
+    titleColor: 'text-mdx-ink',
   },
   danger: {
     icon: CancelCircleIcon,

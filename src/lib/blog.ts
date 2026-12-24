@@ -1,23 +1,4 @@
 import type { Lang } from '@/i18n/config';
-import { pickByHash } from '@/lib/utils';
-
-const pastelVariants = [
-  'pastel-blue-outline',
-  'pastel-green-outline',
-  'pastel-yellow-outline',
-  'pastel-pink-outline',
-  'pastel-purple-outline',
-  'pastel-orange-outline',
-  'pastel-teal-outline',
-  'pastel-rose-outline',
-] as const;
-
-/**
- * Get a consistent pastel color variant for a tag based on its name
- */
-export function getTagColor(tag: string) {
-  return pickByHash(tag, pastelVariants);
-}
 
 /**
  * Format a date according to the specified locale
@@ -27,6 +8,7 @@ export function formatDate(date: Date, lang: Lang): string {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 }
 

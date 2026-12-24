@@ -25,10 +25,6 @@ export default defineConfig({
       rollupOptions: {
         output: {
           manualChunks: (id) => {
-            // Bundle mermaid and its heavy deps together (prevents splitting)
-            if (id.includes('node_modules/mermaid') || id.includes('node_modules/d3')) {
-              return 'mermaid-vendor';
-            }
             // Bundle KaTeX separately (large but rarely used)
             if (id.includes('node_modules/katex')) {
               return 'katex-vendor';

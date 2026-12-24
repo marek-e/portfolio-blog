@@ -73,7 +73,11 @@ const carouselTranslations = {
     >
       <Link variant="pastel" href={translatePath('/projects')} className="hidden md:inline-flex">
         {t.projects.viewAll}
-        <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" data-icon="inline-end" />
+        <HugeiconsIcon
+          icon={ArrowRight02Icon}
+          className="btn-icon-forward size-4"
+          data-icon="inline-end"
+        />
       </Link>
     </SectionHeading>
 
@@ -95,7 +99,11 @@ const carouselTranslations = {
     <div class="mt-8 flex justify-center md:hidden">
       <Link variant="pastel" size="lg" href={translatePath('/projects')}>
         {t.projects.viewAll}
-        <HugeiconsIcon icon={ArrowRight02Icon} className="size-4" data-icon="inline-end" />
+        <HugeiconsIcon
+          icon={ArrowRight02Icon}
+          className="btn-icon-forward size-4"
+          data-icon="inline-end"
+        />
       </Link>
     </div>
   </div>
