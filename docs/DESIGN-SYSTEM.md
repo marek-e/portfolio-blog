@@ -191,7 +191,7 @@ Use the shared tokens in `src/styles/global.css` for the journal and classic con
 | `--motion-entrance`   | 350ms    | Scene and theme reveals          |
 | `--motion-ambient`    | 3.6s     | Steam and glints                 |
 
-Keep the journal’s paper angles fixed. Hover feedback belongs to the clickable link or button. Let the illustration follow the paper by 20ms and the stamp by 40ms. Keyboard and reduced-motion users get the destination state immediately. Pause background scenes outside the viewport.
+Keep the journal’s paper angles fixed. Hover feedback belongs to the clickable link or button. Let the illustration follow the paper by 20ms and the stamp by 40ms. Keyboard and reduced-motion users get the destination state immediately. Pause background scenes outside the viewport. In the blog hero, Orbi's eyes and smile are an SVG drawn over the painted visor and clipped to it. At rest they match the painted happy arcs. A pointer within about five Orbi widths opens them into glowing pills that follow it on a spring, squash and tilt toward the visor rim, and squint shut when the pointer touches one. Orbi blinks and, when the pointer rests, glances around. Reduced motion keeps direct tracking and drops the spring, blink and glances.
 
 - Allowed: entrance reveals, hover/focus feedback, the title marker draw-in, sticker float and parallax, the scroll hint, the timeline line drawing on scroll.
 - Everything decorative stops under `prefers-reduced-motion`.

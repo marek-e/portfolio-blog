@@ -44,6 +44,47 @@ const slug = latest && getSlug(latest.id, lang);
           stroke-linecap="round"
           d="M429 235q9 12 18 2m37 0q14 11 30-3"></path>
       </svg>
+      <svg class="gaze" viewBox="0 0 1440 960" aria-hidden="true">
+        <defs>
+          <clipPath id="visor">
+            <ellipse cx="742.5" cy="441" rx="42" ry="41" transform="rotate(-8 742.5 441)"></ellipse>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#visor)">
+          <ellipse class="shade" cx="749" cy="446" rx="47" ry="27"></ellipse>
+          <g class="face">
+            <g class="eye" style="transform-origin:731.5px 442px">
+              <mask
+                id="orbi-left"
+                maskUnits="userSpaceOnUse"
+                x="700"
+                y="420"
+                width="100"
+                height="50"
+              >
+                <rect x="700" y="420" width="100" height="50" fill="#fff"></rect>
+                <ellipse class="lid" cx="731.5" cy="457" rx="13" ry="14.5"></ellipse>
+              </mask>
+              <rect mask="url(#orbi-left)" x="720.5" y="432" width="22" height="20" rx="10"></rect>
+            </g>
+            <g class="eye" style="transform-origin:775.5px 447.5px">
+              <mask
+                id="orbi-right"
+                maskUnits="userSpaceOnUse"
+                x="700"
+                y="420"
+                width="100"
+                height="50"
+              >
+                <rect x="700" y="420" width="100" height="50" fill="#fff"></rect>
+                <ellipse class="lid" cx="775.5" cy="461.5" rx="11" ry="13.5"></ellipse>
+              </mask>
+              <rect mask="url(#orbi-right)" x="766.5" y="438" width="18" height="19" rx="9"></rect>
+            </g>
+            <path class="smile" d="M746 457Q753.5 463 761 457"></path>
+          </g>
+        </g>
+      </svg>
       <span class="orbit"><i></i></span>
       <span class="steam"><i></i><i></i><i></i></span>
       <span class="comet"></span>
@@ -172,6 +213,108 @@ const slug = latest && getSlug(latest.id, lang);
       orbi.classList.remove('lit');
       requestAnimationFrame(() => requestAnimationFrame(() => orbi.classList.add('lit')));
     });
+    const gaze = document.querySelector<SVGElement>('.studio .gaze');
+    if (orbi && gaze) {
+      const eyes = Array.from(gaze.querySelectorAll<SVGGElement>('.eye'));
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      const keys = ['x', 'y', 'open', 'shut0', 'shut1', 'blink'] as const;
+      type Pose = Record<(typeof keys)[number], number>;
+      const still = (): Pose => ({ x: 0, y: 0, open: 0, shut0: 0, shut1: 0, blink: 0 });
+      const now = still();
+      const goal = still();
+      const speed = still();
+      let pointer: Partial<Pose> = {};
+      let frame = 0;
+      let idle = 0;
+      const draw = () => {
+        gaze.style.setProperty('--look-x', now.x.toFixed(3));
+        gaze.style.setProperty('--look-y', now.y.toFixed(3));
+        eyes.forEach((eye, side) => {
+          const shut = Math.max(side ? now.shut1 : now.shut0, now.blink);
+          const wide = (1 - 0.38 * now.open) * (1 - 0.25 * Math.abs(now.x));
+          const tall = (1 - 0.6 * Math.abs(now.y) * now.open) * (1 - 0.9 * shut);
+          const tilt = (side ? -30 : 30) * now.y * now.open + now.x * 8;
+          eye.style.setProperty('--wide', wide.toFixed(3));
+          eye.style.setProperty('--tall', Math.max(0.08, tall).toFixed(3));
+          eye.style.setProperty('--tilt', `${tilt.toFixed(1)}deg`);
+          eye.style.setProperty('--lid', Math.max(0, 1 - now.open).toFixed(3));
+        });
+      };
+      const follow = () => {
+        let moving = 0;
+        for (const key of keys) {
+          if (calm.matches) {
+            now[key] = goal[key];
+            continue;
+          }
+          speed[key] = (speed[key] + (goal[key] - now[key]) * 0.14) * 0.7;
+          now[key] += speed[key];
+          moving += Math.abs(speed[key]) + Math.abs(goal[key] - now[key]);
+        }
+        draw();
+        frame = moving > 0.002 ? requestAnimationFrame(follow) : 0;
+      };
+      const aim = (pose: Partial<Pose>) => {
+        Object.assign(goal, pose);
+        frame ||= requestAnimationFrame(follow);
+      };
+      const wander = () => {
+        idle = window.setTimeout(
+          () => {
+            const angle = Math.random() * Math.PI * 2;
+            aim({ x: Math.cos(angle) * 0.7, y: Math.sin(angle) * 0.5, open: 1 });
+            idle = window.setTimeout(() => {
+              aim({ x: 0, y: 0, open: 0, ...pointer });
+              wander();
+            }, 1000);
+          },
+          2500 + Math.random() * 3000
+        );
+      };
+      const look = (event: PointerEvent) => {
+        clearTimeout(idle);
+        const box = orbi.getBoundingClientRect();
+        const x = event.clientX - box.left - box.width * 0.68;
+        const y = event.clientY - box.top - box.height * 0.63;
+        const distance = Math.hypot(x, y);
+        const reach = distance + box.width * 0.9;
+        const attention = Math.min(1, Math.max(0, 2.5 - distance / (box.width * 2)));
+        const [shut0, shut1] = eyes.map((eye) => {
+          const pill = eye.querySelector(':scope > rect')!.getBoundingClientRect();
+          const gap = Math.hypot(
+            event.clientX - pill.left - pill.width / 2,
+            event.clientY - pill.top - pill.height / 2
+          );
+          return gap < box.width * 0.11 ? 1 : 0;
+        });
+        pointer = {
+          x: (x / reach) * attention,
+          y: (y / reach) * attention,
+          open: attention,
+          shut0,
+          shut1,
+        };
+        aim(pointer);
+        if (!calm.matches) wander();
+      };
+      const blink = window.setInterval(() => {
+        if (calm.matches) return;
+        aim({ blink: 1 });
+        window.setTimeout(() => aim({ blink: 0 }), 120);
+      }, 3700);
+      document.addEventListener('pointermove', look, { passive: true });
+      if (!calm.matches) wander();
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          document.removeEventListener('pointermove', look);
+          clearTimeout(idle);
+          clearInterval(blink);
+          cancelAnimationFrame(frame);
+        },
+        { once: true }
+      );
+    }
   });
 </script>
 <style>
@@ -609,6 +752,43 @@ const slug = latest && getSlug(latest.id, lang);
     top: 24%;
     background: linear-gradient(90deg, transparent, #fff);
     opacity: 0;
+  }
+  .gaze {
+    inset: 0;
+    width: 100%;
+  }
+  .gaze .shade {
+    fill: #1b1220;
+    filter: blur(4px);
+  }
+  .gaze .face {
+    transform-origin: 752px 446px;
+    scale: 0.92;
+    rotate: calc(var(--look-x, 0) * 5deg);
+    translate: calc(var(--look-x, 0) * 14px - 2px) calc(var(--look-y, 0) * 11px);
+  }
+  .gaze .eye {
+    scale: var(--wide, 1) var(--tall, 1);
+    rotate: var(--tilt, 0deg);
+  }
+  .gaze :is(.eye, .smile) {
+    filter: drop-shadow(0 0 1.5px #ffa02e) drop-shadow(0 0 5px #ff7a1a99);
+  }
+  .gaze .eye > rect {
+    fill: #fdeea0;
+  }
+  .gaze .lid {
+    fill: #000;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: var(--lid, 1);
+  }
+  .gaze .smile {
+    fill: none;
+    stroke: #fdeea0;
+    stroke-width: 3;
+    stroke-linecap: round;
+    translate: calc(var(--look-x, 0) * -3px) calc(var(--look-y, 0) * -2px);
   }
   .painting .orbi {
     left: 45.4%;
