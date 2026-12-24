@@ -1,0 +1,834 @@
+---
+import { getLangFromUrl, getTranslatedPath, getTranslations } from '@/i18n';
+import Postcard from './Postcard.astro';
+import { categories } from '@/lib/blog-design';
+import type { BlogPost } from '@/lib/blog-routes';
+import { estimateReadingTime, getSlug } from '@/lib/blog';
+import { Doodle, MarkedText, splitLastWord } from '@/components/shared/HandDrawn';
+import { Link } from '@/components/ui/button';
+import JournalIcon from './JournalIcon.astro';
+interface Props {
+  latest?: BlogPost;
+}
+const { latest } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const path = getTranslatedPath(lang);
+const t = getTranslations(lang);
+const topics = Object.keys(categories) as (keyof typeof categories)[];
+const { lead, last } = splitLastWord(t.blog.studioLine);
+const slug = latest && getSlug(latest.id, lang);
+---
+
+<header class="studio" data-scene>
+  <div class="world">
+    <div class="painting">
+      <span class="spark" aria-hidden="true">✦</span>
+      <span class="lantern"></span>
+      <svg class="blink" viewBox="0 0 720 480" aria-hidden="true">
+        <defs>
+          <linearGradient id="lid" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0" stop-color="#f8b484"></stop>
+            <stop offset="0.63" stop-color="#ffce99"></stop>
+            <stop offset="1" stop-color="#ffe2b7"></stop>
+          </linearGradient>
+        </defs>
+        <path
+          style="filter:blur(1px)"
+          fill="url(#lid)"
+          d="M422 222Q429 201 446 218Q456 232 448 253Q425 255 422 222 M478 227Q499 199 521 223Q522 257 483 254Q476 249 478 227"
+        ></path>
+        <path
+          fill="none"
+          stroke="#542336"
+          stroke-width="3"
+          stroke-linecap="round"
+          d="M429 235q9 12 18 2m37 0q14 11 30-3"></path>
+      </svg>
+      <span class="orbit"><i></i></span>
+      <span class="steam"><i></i><i></i><i></i></span>
+      <span class="comet"></span>
+      {
+        Array.from({ length: 18 }, (_, i) => (
+          <i
+            class="dust"
+            style={`left:${26 + ((i * 23) % 67)}%;top:${10 + ((i * 37) % 70)}%;animation-delay:-${i * 0.63}s`}
+          />
+        ))
+      }
+      <button class="orbi cursor-pointer" aria-label={t.blog.orbi} title={t.blog.orbi}>
+        {
+          Array.from({ length: 10 }, (_, i) => (
+            <i aria-hidden="true" style={`--angle:${i * 36}deg;--reach:${i % 2 ? 340 : 480}%`}>
+              ✦
+            </i>
+          ))
+        }
+      </button>
+    </div>
+  </div>
+  <div aria-hidden="true" class="wander">
+    <svg
+      viewBox="0 0 165 80"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.4"
+      stroke-linecap="round"
+      stroke-dasharray="2 5"
+    >
+      <path d="M4 62C44 94 102 20 70 28S85 87 148 15"></path>
+    </svg>
+    <i class="stationery"></i>
+  </div>
+  <div class="welcome">
+    <h1 class="font-display-soft">
+      {t.blog.studio}{' '}<br />{lead}<MarkedText>{last}</MarkedText><span
+        aria-hidden="true"
+        class="spark">✦</span
+      >
+    </h1>
+    <p>{t.blog.intro}</p>
+    <div class="actions">
+      {
+        latest && (
+          <>
+            <Link size="lg" className="read gap-2 px-4 text-sm xl:px-6 xl:text-base" href="#fresh">
+              <JournalIcon name="learning" small class="size-5" />
+              {t.blog.explorePosts}
+              <Doodle name="arrow" strokeWidth={2} className="size-7 h-5 -rotate-[24deg]" />
+            </Link>
+            <Link
+              href="#article-search"
+              variant="pastel"
+              size="lg"
+              className="gap-2 px-4 text-sm font-semibold xl:px-5 xl:text-base"
+              aria-label={t.blog.search}
+            >
+              <>
+                <JournalIcon name="search" small class="btn-icon-search size-5" />
+                <span class="max-[370px]:sr-only md:max-[960px]:sr-only">{t.blog.findPosts}</span>
+              </>
+            </Link>
+          </>
+        )
+      }
+    </div>
+  </div>
+  {
+    latest && (
+      <nav class="books" aria-label={t.blog.browse}>
+        {topics.map((topic) => (
+          <a data-category={topic} href={`?category=${topic}#browse`}>
+            {t.blog.categories[topic]}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+  {
+    latest && slug && (
+      <a
+        class="dispatch"
+        href={path(`/blog/${slug}`)}
+        aria-label={`${t.blog.readLatest} · ${latest.data.title}`}
+      >
+        <span class="caption note">
+          {t.blog.latest}
+          <Doodle name="arrow" className="w-11 -scale-y-100" strokeWidth={1.6} draw />
+        </span>
+        <span class="dispatch-paper">
+          <Postcard slug={slug} date={latest.data.publishDate} variant="thumbnail" />
+        </span>
+        <span class="preview">
+          {latest.data.title}
+          <small>
+            {estimateReadingTime(latest.body ?? '')} {t.blog.minRead}
+          </small>
+        </span>
+      </a>
+    )
+  }
+</header>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const orbi = document.querySelector<HTMLButtonElement>('.orbi');
+    const dispatch = document.querySelector<HTMLAnchorElement>('.studio .dispatch');
+    if (dispatch) {
+      const dismiss = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') dispatch.dataset.dismissed = '';
+      };
+      const reveal = () => {
+        delete dispatch.dataset.dismissed;
+      };
+      dispatch.onpointerenter = reveal;
+      dispatch.onfocus = reveal;
+      document.addEventListener('keydown', dismiss);
+      document.addEventListener(
+        'astro:before-swap',
+        () => document.removeEventListener('keydown', dismiss),
+        { once: true }
+      );
+    }
+    orbi?.addEventListener('click', () => {
+      orbi.classList.remove('lit');
+      requestAnimationFrame(() => requestAnimationFrame(() => orbi.classList.add('lit')));
+    });
+  });
+</script>
+<style>
+  .wander {
+    position: absolute;
+    left: 39%;
+    top: 29%;
+    width: 11%;
+    color: var(--accent-ink);
+    pointer-events: none;
+  }
+  .wander i {
+    width: clamp(35px, 3.8vw, 68px);
+    position: absolute;
+    top: 18%;
+    left: 89%;
+    translate: -50% -50%;
+    transform: rotate(12deg);
+    background-position: right center;
+  }
+  @keyframes wander {
+    0% {
+      transform: translate(-220%, 100%) rotate(18deg);
+      opacity: 0;
+    }
+    25% {
+      transform: translate(-150%, 60%) rotate(-24deg);
+      opacity: 1;
+    }
+    55% {
+      transform: translate(-80%, 85%) rotate(22deg);
+    }
+    82% {
+      transform: translate(-20%, -10%) rotate(-9deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .wander i {
+      animation: wander 1.65s cubic-bezier(0.3, 0, 0.2, 1) 0.25s backwards;
+    }
+    .wander svg {
+      animation: trail 1.6s ease-out 0.34s backwards;
+    }
+    @keyframes trail {
+      from {
+        clip-path: inset(0 100% 0 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+  @media (max-width: 1100px) {
+    .wander {
+      left: 41%;
+      width: 9%;
+      top: 30%;
+    }
+  }
+  @media (max-width: 960px) {
+    .wander {
+      display: none;
+    }
+  }
+  .dispatch {
+    position: absolute;
+    width: clamp(115px, 12.5vw, 220px);
+    right: 7%;
+    bottom: 4.5%;
+    z-index: 1;
+    color: #382544;
+  }
+  .dispatch-paper {
+    position: relative;
+    display: block;
+    pointer-events: none;
+    padding: 6px;
+    border-radius: 4px;
+    background: #fff8e9;
+    box-shadow:
+      0 10px 24px #2c133d3d,
+      0 2px 3px #41173036;
+    transform: rotate(4deg);
+  }
+  .dispatch-paper:after {
+    content: '';
+    position: absolute;
+    top: -7%;
+    left: 31%;
+    width: 40%;
+    height: 13%;
+    transform: rotate(-12deg);
+    background: repeating-linear-gradient(45deg, #ffffff42 0 3px, transparent 3px 6px), #edc79ce6;
+  }
+  .caption {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    right: 100%;
+    padding-right: 5%;
+    bottom: 1%;
+    white-space: nowrap;
+    transform: rotate(-8deg);
+    text-shadow:
+      0 0 6px var(--paper),
+      0 0 3px var(--paper);
+  }
+  .preview {
+    position: absolute;
+    bottom: 96%;
+    right: 0;
+    width: clamp(225px, 22vw, 310px);
+    padding: 18px 22px 24px;
+    border-radius: 6px;
+    font: 520 1.18rem/1.17 var(--font-display);
+    background: #fff8e9;
+    transform-origin: bottom right;
+    pointer-events: none;
+    box-shadow: 0 -6px 24px #30103921;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .preview small {
+    display: block;
+    margin-top: 8px;
+    font: 500 0.85rem var(--font-sans);
+  }
+  .dispatch:not([data-dismissed]):focus-visible .preview {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .dispatch:not([data-dismissed]):hover .preview {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .dispatch-paper {
+        transition: scale var(--motion-quick) var(--ease-out);
+      }
+      .dispatch:hover .dispatch-paper {
+        scale: 1.035;
+      }
+      .dispatch:not(:focus-visible) .preview {
+        transform: scale(0.98);
+        transition:
+          opacity var(--motion-feedback) var(--ease-out),
+          transform var(--motion-feedback) var(--ease-out),
+          visibility 0s var(--motion-feedback);
+      }
+      .dispatch:not([data-dismissed], :focus-visible):hover .preview {
+        transform: none;
+        transition-duration: var(--motion-quick), var(--motion-quick), 0s;
+        transition-delay: 0s;
+      }
+    }
+  }
+  .blink {
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    transform-origin: 65% 49%;
+  }
+  @keyframes blink {
+    0%,
+    64%,
+    67%,
+    100% {
+      opacity: 0;
+      transform: scaleY(0.05);
+    }
+    65%,
+    66% {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+  }
+  @keyframes settle {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .world {
+      animation: studio-light var(--motion-entrance) var(--ease-out);
+    }
+    @keyframes studio-light {
+      from {
+        opacity: 0.55;
+      }
+    }
+    .welcome h1,
+    .welcome p,
+    .actions {
+      animation: settle 300ms var(--ease-out) backwards;
+    }
+    .welcome p {
+      animation-duration: 260ms;
+      animation-delay: 50ms;
+    }
+    .actions {
+      animation-duration: var(--motion-expressive);
+      animation-delay: 100ms;
+    }
+    .blink {
+      animation: blink 6.1s linear infinite;
+    }
+    .orbi {
+      background: radial-gradient(closest-side, transparent 68%, #ffb12255 83%, transparent);
+    }
+  }
+  .studio {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(
+      ellipse at max(20%, 50% - 400px) 44%,
+      #fff,
+      #fffefa 25%,
+      #ffe2cc 62%,
+      #ffcaa6
+    );
+  }
+  :global(.dark) .studio {
+    background: radial-gradient(ellipse at 8% 20%, #282540, #201933 46%, #502d51);
+  }
+  .studio:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, var(--paper), transparent 16%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .books {
+    position: absolute;
+    left: max(42%, 50% - 135px);
+    bottom: 14%;
+    width: clamp(190px, 18.5vw, 350px);
+    aspect-ratio: 1.5;
+    container-type: inline-size;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 4px #481e3a40);
+  }
+  .books:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/images/blog/studio-books.webp') center/contain no-repeat;
+  }
+  :global(.dark) .books:before {
+    filter: brightness(0.8) saturate(1.3);
+  }
+  .books a {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    overflow: clip;
+    pointer-events: auto;
+    left: 58%;
+    height: 16%;
+    transform: translateX(-50%) rotate(-2deg);
+    color: #281e32;
+    font:
+      600 9cqw/1 'Caveat',
+      cursive;
+    text-shadow: 0 1px 1px #fff5;
+    border-radius: 1% 3% 3% 1% / 12% 50% 50% 12%;
+  }
+  .books a[data-category='ai'] {
+    top: 12.8%;
+    width: 60%;
+  }
+  .books a[data-category='web'] {
+    top: 29.3%;
+    width: 63.5%;
+  }
+  .books a[data-category='tools'] {
+    top: 46%;
+    width: 67%;
+  }
+  .books a[data-category='learning'] {
+    top: 62.6%;
+    width: 71.5%;
+    height: 15.2%;
+  }
+  .books a[data-category='security'] {
+    top: 78.6%;
+    width: 76%;
+    height: 17.4%;
+  }
+  .books a:is(:hover, :focus-visible) {
+    background: #fff5;
+    text-decoration: underline;
+    text-underline-offset: 0.1em;
+    outline-color: currentColor;
+    outline-offset: -1px;
+  }
+  .welcome {
+    width: min(82%, 1170px);
+    margin: auto;
+    padding: clamp(126px, 9vw, 180px) 0 clamp(80px, 7vw, 133px);
+    pointer-events: none;
+  }
+  .welcome > * {
+    pointer-events: auto;
+    width: fit-content;
+  }
+  h1 {
+    font-size: clamp(62px, 6.65vw, 116px);
+    font-variation-settings: 'SOFT' 85;
+    font-weight: 490;
+    letter-spacing: -0.045em;
+    word-spacing: 0.045em;
+    line-height: 0.98;
+    margin: 18px 0 25px;
+    position: relative;
+  }
+  h1 .spark {
+    position: absolute;
+    right: -1em;
+    top: 38%;
+    color: #af8afa;
+    font-size: 0.68em;
+  }
+  h1 .spark:after {
+    content: '✦';
+    position: absolute;
+    top: 74%;
+    left: 75%;
+    font-size: 0.39em;
+    color: #efa758;
+  }
+  .welcome p {
+    max-width: min(37%, 420px);
+    font-size: clamp(17px, 1.36vw, 22px);
+    line-height: 1.52;
+    text-wrap: balance;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 22px;
+  }
+  .world {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 74%;
+    isolation: isolate;
+    overflow: hidden;
+    mask: linear-gradient(to right, transparent max(0px, 24vw - 310px), black 39%);
+    z-index: -2;
+    container-type: size;
+  }
+  .painting {
+    position: absolute;
+    width: max(100cqw, 150cqh);
+    aspect-ratio: 1.5;
+    top: 55%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    background: url('/melo/melo-studio.webp') center/cover;
+  }
+  :global(.dark) .painting {
+    background-image: url('/melo/melo-studio-night.webp');
+  }
+  .painting > * {
+    position: absolute;
+    pointer-events: none;
+  }
+  .painting .spark {
+    left: 62.6%;
+    top: 37.7%;
+    font-size: 4cqw;
+    color: #fffadd;
+    line-height: 1;
+    filter: drop-shadow(0 0 5px #ffb82b);
+  }
+  .lantern {
+    width: 14%;
+    aspect-ratio: 1;
+    top: 23%;
+    left: 87.4%;
+    background: radial-gradient(closest-side, #fffaba, #ffb32da3 20%, #ff9b2400);
+    mix-blend-mode: screen;
+    opacity: 0.58;
+  }
+  .orbit {
+    left: 43.7%;
+    top: 46.8%;
+    width: 12.5%;
+    height: 5.7%;
+    transform: rotate(-7deg);
+    border-bottom: 1px solid #fffbd3;
+  }
+  .orbit i {
+    position: absolute;
+    inset: 0;
+  }
+  .orbit i:after,
+  .dust {
+    border-radius: 50%;
+    width: 3px;
+    height: 3px;
+    background: #fff;
+    box-shadow: 0 0 4px 1px #ffcf65;
+  }
+  .orbit i:after {
+    content: '';
+    position: absolute;
+    left: 48%;
+    top: 95%;
+    width: 6px;
+    height: 6px;
+    box-shadow:
+      0 0 6px 3px #ffd058,
+      0 0 15px 6px #f49d3b;
+  }
+  .steam {
+    left: 73%;
+    top: 53%;
+    width: 6%;
+    height: 16%;
+  }
+  .comet {
+    width: 10%;
+    height: 2px;
+    left: 44%;
+    top: 24%;
+    background: linear-gradient(90deg, transparent, #fff);
+    opacity: 0;
+  }
+  .painting .orbi {
+    left: 45.4%;
+    top: 38.2%;
+    width: 10%;
+    height: 13%;
+    border-radius: 50%;
+    min-width: 44px;
+    min-height: 44px;
+    pointer-events: auto;
+  }
+  .orbi:is(:hover, :focus-visible, .lit:active) {
+    box-shadow: 0 0 24px #ffc340;
+  }
+  .orbi i {
+    position: absolute;
+    left: 40%;
+    top: 40%;
+    line-height: 1;
+    color: #fff5be;
+    font-size: 2cqw;
+    opacity: 0;
+    filter: drop-shadow(0 0 4px #ff9203);
+  }
+  @keyframes burst {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--angle)) translateY(100%) scale(0.1);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(var(--angle)) translateY(var(--reach)) scale(1.3);
+    }
+  }
+  @keyframes orbit {
+    0%,
+    100% {
+      opacity: 1;
+      transform: translate(-47%, -40%);
+    }
+    25% {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(47%, -40%);
+    }
+    60% {
+      opacity: 0;
+      transform: translate(43%, -83%);
+    }
+    90% {
+      opacity: 0;
+      transform: translate(-43%, -83%);
+    }
+  }
+  @keyframes drift {
+    0% {
+      opacity: 0;
+      transform: translate(0, 15px);
+    }
+    30% {
+      opacity: 0.9;
+      transform: translate(-9px, 2px);
+    }
+    60% {
+      opacity: 0.65;
+      transform: translate(10px, -11px);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(5px, -35px);
+    }
+  }
+  @keyframes shoot {
+    0%,
+    68% {
+      opacity: 0;
+      transform: translate(142%, -430%) rotate(-24deg);
+    }
+    73% {
+      opacity: 1;
+    }
+    82%,
+    100% {
+      opacity: 0;
+      transform: translate(-135%, 2400%) rotate(-24deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lantern {
+      animation: glimmer 3.2s ease-in-out infinite;
+    }
+    .orbit i {
+      animation: orbit 3s linear infinite;
+    }
+    .dust {
+      animation: drift 7s linear infinite;
+    }
+    :global(.dark) .comet {
+      animation: shoot 9s linear infinite;
+    }
+    .lit i {
+      animation: burst 0.75s ease-out;
+    }
+    .read :global(svg:last-child) {
+      transition: transform var(--motion-quick) var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .read:hover :global(svg:last-child) {
+        transform: translateX(4px);
+      }
+    }
+  }
+  @media (max-width: 1150px) {
+    .world {
+      width: 69%;
+    }
+    .painting {
+      left: 66%;
+      top: 45%;
+      transform: translate(-66%, -45%);
+    }
+    .books {
+      left: 44%;
+    }
+    .welcome p {
+      max-width: 39%;
+    }
+    .actions {
+      gap: 12px;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 960px) {
+    .world {
+      width: 65%;
+      mask: linear-gradient(to right, transparent 18%, black 47%);
+    }
+    .books {
+      left: 46%;
+      bottom: 15%;
+    }
+  }
+  @media (max-width: 767px) {
+    h1 .spark {
+      font-size: 0.52em;
+      right: -0.9em;
+    }
+    .wander {
+      display: block;
+      left: 8%;
+      top: auto;
+      bottom: 40vw;
+      width: 21%;
+    }
+    .wander i {
+      width: 27px;
+    }
+    .dispatch {
+      width: clamp(83px, 22vw, 130px);
+      bottom: 3%;
+      right: 9%;
+    }
+    .dispatch .caption {
+      font-size: 1.05rem;
+      bottom: -17%;
+      right: 100%;
+    }
+    .dispatch .preview {
+      font-size: 1rem;
+    }
+    .studio {
+      background: radial-gradient(ellipse at 55% 18%, #fff 0%, #fffefa 32%, #ffe2cc 70%);
+      padding-bottom: 75vw;
+    }
+    .welcome {
+      width: 90%;
+      padding: 78px 0 0;
+      text-align: center;
+    }
+    h1 {
+      font-size: clamp(36px, 10.1vw, 64px);
+      margin: 14px auto 20px;
+    }
+    h1 br {
+      display: none;
+    }
+    .welcome p {
+      margin: auto;
+      max-width: 360px;
+      font-size: 16px;
+    }
+    .actions {
+      justify-content: center;
+      margin: 16px auto 0;
+    }
+    .world {
+      width: 100%;
+      height: 79vw;
+      inset: auto 0 0;
+      mask: linear-gradient(transparent, black 26%);
+    }
+    .painting {
+      width: 120%;
+      top: 50%;
+      left: 76%;
+      transform: translate(-76%, -50%);
+      background-image: url('/melo/melo-studio-small.webp');
+    }
+    :global(.dark) .painting {
+      background-image: url('/melo/melo-studio-night-small.webp');
+    }
+    .books {
+      left: 1%;
+      width: clamp(37%, 142px, 40%);
+      bottom: 13.5vw;
+    }
+  }
+</style>

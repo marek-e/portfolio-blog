@@ -45,7 +45,11 @@ export function ContactActions({ cta, copiedText, copyLabel }: ContactActionsPro
         aria-label={`${copyLabel} ${EMAIL}`}
       >
         <span>{EMAIL}</span>
-        <HugeiconsIcon icon={copied ? Check : Copy01Icon} className="size-4" aria-hidden="true" />
+        <HugeiconsIcon
+          icon={copied ? Check : Copy01Icon}
+          className={copied ? 'size-4' : 'btn-icon-copy size-4'}
+          aria-hidden="true"
+        />
       </Button3D>
       <span role="status" className="sr-only">
         {copied ? copiedText : ''}

@@ -1,0 +1,163 @@
+.code-folder {
+  --sheet: color-mix(in srgb, var(--shiki-bg) 95%, var(--mdx-accent));
+  --seam: color-mix(in srgb, var(--foreground) 16%, var(--sheet));
+  --lip: color-mix(in srgb, var(--foreground) 9%, var(--sheet));
+  container-type: inline-size;
+  color: var(--foreground);
+}
+
+.dark .code-folder {
+  --sheet: #242132;
+}
+
+.code-tab {
+  position: relative;
+  z-index: 1;
+  top: 1px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  max-width: calc(100% - 6rem);
+  height: 36px;
+  padding: 2px 6px 0 18px;
+  background: var(--sheet);
+  border: 1px solid var(--seam);
+  border-width: 1px 0 0 1px;
+  border-top-left-radius: 13px;
+}
+
+.code-tab-edge {
+  position: absolute;
+  left: 100%;
+  top: -1px;
+  width: 44px;
+  height: 36px;
+}
+
+.code-sheet {
+  background: var(--sheet);
+  border: 1px solid var(--seam);
+  border-radius: 0 13px 13px 13px;
+  box-shadow:
+    0 3px var(--lip),
+    0 8px 18px -8px rgb(45 27 14 / 12%);
+  padding-right: 52px;
+}
+
+.code-sheet pre {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: 0 0 0 12px;
+  background: transparent !important;
+  color: var(--shiki-color) !important;
+  scrollbar-width: thin;
+}
+
+.code-copy {
+  position: absolute;
+  top: 43px;
+  right: 6px;
+  color: var(--foreground);
+}
+
+.code-copy::before,
+.code-copy svg {
+  grid-area: 1 / 1;
+}
+
+.code-copy::before {
+  content: '';
+  width: 36px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--lip);
+}
+
+.code-copy svg:last-child,
+.code-copy[data-copied] svg:first-child {
+  opacity: 0;
+}
+
+.code-copy[data-copied] svg:last-child {
+  opacity: 1;
+}
+
+.code-copy:is(:focus-visible, :active, [data-copied]) {
+  color: var(--background);
+  &::before {
+    background: var(--mdx-ink);
+  }
+}
+
+@media (hover: hover) {
+  .code-copy:hover {
+    color: var(--background);
+  }
+  .code-copy:hover::before {
+    background: var(--mdx-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .code-copy:not(:focus-visible) {
+    transition: color var(--motion-quick) var(--ease-out);
+    &::before {
+      transition: background-color var(--motion-quick) var(--ease-out);
+    }
+    svg {
+      transition: opacity var(--motion-quick) var(--ease-out);
+    }
+  }
+}
+
+@container (max-width: 32rem) {
+  .code-tab {
+    padding-left: 13px;
+  }
+  .code-sheet {
+    padding-right: 0;
+  }
+  .code-sheet pre {
+    font-size: 0.8125rem;
+    padding-inline: 13px;
+    border-radius: 0 12px 12px;
+  }
+  .code-copy {
+    top: -9px;
+    right: 0;
+  }
+}
+
+@supports (animation-timeline: scroll(self inline)) {
+  .code-sheet pre {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 24px,
+      black calc(100% - 24px),
+      transparent
+    );
+    mask-size: calc(100% + 48px) 100%;
+    mask-position: 50% 0;
+    animation-name: code-edges;
+    animation-timing-function: linear;
+    animation-timeline: scroll(self inline);
+  }
+
+  @keyframes code-edges {
+    from {
+      mask-position: 100% 0;
+      mask-size: calc(100% + 24px) 100%;
+    }
+    5%,
+    95% {
+      mask-position: 50% 0;
+      mask-size: 100% 100%;
+    }
+    to {
+      mask-position: 0 0;
+      mask-size: calc(100% + 24px) 100%;
+    }
+  }
+}

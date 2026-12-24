@@ -1,3 +1,4 @@
+import type { Lang } from '@/i18n';
 import { getCollection } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 
@@ -36,4 +37,11 @@ export async function getBlogPostRoutes(): Promise<BlogPostRoute[]> {
   });
 
   return routes;
+}
+
+export async function getListedPosts(lang: Lang) {
+  const posts = await getCollection('blog');
+  return posts
+    .filter((post) => post.id.startsWith(`${lang}/`) && (import.meta.env.DEV || !post.data.draft))
+    .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 }

@@ -1,0 +1,26 @@
+---
+import { MarkedText } from '@/components/shared/HandDrawn';
+import { illustrationFor } from '@/lib/blog-design';
+import { getLangFromUrl } from '@/i18n';
+interface Props {
+  title: string;
+  slug: string;
+}
+const { slug } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const title = lang === 'fr' ? Astro.props.title.replaceAll(' :', '\u00a0:') : Astro.props.title;
+const accent = illustrationFor(slug)[lang];
+const index = title.indexOf(accent);
+---
+
+{
+  accent && index >= 0 ? (
+    <>
+      {title.slice(0, index)}
+      <MarkedText>{accent}</MarkedText>
+      {title.slice(index + accent.length)}
+    </>
+  ) : (
+    title
+  )
+}

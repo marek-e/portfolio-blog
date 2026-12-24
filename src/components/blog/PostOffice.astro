@@ -1,0 +1,212 @@
+---
+import { Button, Link } from '@/components/ui/button';
+import { Icon } from '@/components/shared/Icon';
+import SectionHeading from '@/components/shared/SectionHeading.astro';
+import { Copy01Icon, RssIcon } from '@hugeicons/core-free-icons';
+import { getLangFromUrl, getTranslatedPath, getTranslations } from '@/i18n';
+const lang = getLangFromUrl(Astro.url);
+const t = getTranslations(lang).blog;
+const feed = getTranslatedPath(lang)('/rss.xml');
+---
+
+<section class="post-office" data-scene aria-labelledby="letters-title">
+  <div class="meadow" aria-hidden="true">
+    {
+      Array.from({ length: 10 }, (_, i) => (
+        <i
+          style={`left:${8 + i * 9}%;bottom:${8 + ((i * 13) % 42)}%;animation-delay:-${i * 0.74}s`}
+        />
+      ))
+    }
+  </div>
+  <span aria-hidden="true" class="paper-plane"></span>
+  <div class="message">
+    <SectionHeading title={t.letters} id="letters-title" class="section-title" />
+    <p>{t.feedIntro}</p>
+    <div class="flex flex-wrap gap-3">
+      <Link size="lg" className="gap-2 px-4" href={feed}
+        ><Icon icon={RssIcon} className="size-5" />{t.openFeed}</Link
+      >
+      <Button
+        variant="pastel"
+        size="lg"
+        className="gap-2 px-4"
+        id="copy-feed"
+        data-copied={t.copied}
+        data-failed={t.copyFailed}
+      >
+        <Icon icon={Copy01Icon} className="btn-icon-copy size-4" /><span aria-live="polite"
+          >{t.copyFeed}</span
+        >
+      </Button>
+    </div>
+  </div>
+</section>
+<script>
+  import { initCopyLink } from './copy-link';
+  document.addEventListener('astro:page-load', () => {
+    const feed = document.querySelector<HTMLAnchorElement>('.post-office a');
+    if (feed) initCopyLink('copy-feed', () => feed.href);
+  });
+</script>
+<style>
+  .post-office {
+    --letter-paper: #ffebdb;
+    --scene: url('/images/blog/letters-day.webp');
+    width: min(90%, 1280px);
+    margin: 32px auto 110px;
+    position: relative;
+    isolation: isolate;
+    min-height: min(30vw, 424px);
+    background: var(--letter-paper);
+    border-radius: 36px 36px 40px 32px;
+    box-shadow: 0 12px 35px #49203c14;
+    display: grid;
+    align-items: center;
+  }
+  @media (min-width: 1051px) {
+    :global(.reading) + .post-office {
+      width: min(90%, 1020px);
+      min-height: min(30vw, 340px);
+      margin: 0 auto 80px;
+    }
+    :global(.reading) + .post-office .message :global(h2) {
+      font-size: clamp(2rem, 3vw, 2.6rem);
+    }
+  }
+  :global(.dark) .post-office {
+    --scene: url('/images/blog/letters-night.webp');
+    --letter-paper: #211d43;
+  }
+  .meadow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    z-index: -1;
+    background:
+      linear-gradient(
+        90deg,
+        transparent 37%,
+        color-mix(in srgb, var(--letter-paper) 80%, transparent) 56%,
+        color-mix(in srgb, var(--letter-paper) 60%, transparent) 82%,
+        transparent
+      ),
+      var(--scene) left center/100% 100% no-repeat;
+  }
+  .message {
+    margin: 42px 6% 42px 49%;
+  }
+  .message :global(h2) {
+    font-size: clamp(2rem, 3.2vw, 3.1rem);
+    text-wrap: balance;
+  }
+  .message p {
+    margin: 20px 0 24px;
+    max-width: 38ch;
+    text-wrap: pretty;
+    font-size: 1.04rem;
+  }
+  .post-office .paper-plane {
+    right: 3%;
+    top: -12%;
+  }
+  .meadow i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fffcdd;
+    box-shadow: 0 0 7px 3px #ffd26b;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes sail {
+      to {
+        transform: translate(4px, -5px) rotate(4deg);
+      }
+    }
+    .post-office .paper-plane {
+      animation:
+        deliver 0.9s var(--ease-out) backwards,
+        sail 5s ease-in-out 0.9s infinite alternate;
+    }
+    @keyframes deliver {
+      from {
+        opacity: 0;
+        transform: translate(-68%, 55%) rotate(9deg);
+      }
+      48% {
+        opacity: 1;
+        transform: translate(-30%, -12%) rotate(-12deg);
+      }
+    }
+    .meadow i {
+      animation: firefly 5s ease-in-out infinite;
+    }
+    @keyframes firefly {
+      40% {
+        opacity: 0.85;
+        transform: translate(6px, -16px);
+      }
+      80%,
+      100% {
+        opacity: 0;
+        transform: translate(-5px, -38px);
+      }
+    }
+  }
+  @media (max-width: 1050px) and (min-width: 768px) {
+    .post-office {
+      width: 94%;
+    }
+    .message {
+      margin: 36px 2% 36px 47%;
+    }
+    .message :global([data-slot]) {
+      font-size: 0.875rem;
+      padding-inline: 12px;
+    }
+    .message :global(h2) {
+      max-width: 80%;
+    }
+    .meadow {
+      background-size:
+        100% 100%,
+        auto 100%;
+      mask: linear-gradient(to right, black 30%, transparent 60%);
+    }
+  }
+  @media (max-width: 767px) {
+    .post-office {
+      padding-top: 55vw;
+      margin: 20px auto 74px;
+      border-radius: 24px;
+    }
+    .meadow {
+      bottom: auto;
+      height: 64vw;
+      background: var(--scene) left center/auto 100%;
+      mask: linear-gradient(black 74%, transparent);
+    }
+    .message {
+      margin: 18px 6% 32px;
+      text-align: center;
+    }
+    .message p {
+      margin: 16px auto 20px;
+      font-size: 1rem;
+    }
+    .message > div {
+      justify-content: center;
+    }
+    .message :global([data-slot]) {
+      font-size: 0.875rem;
+      padding-inline: 12px;
+    }
+    .post-office .paper-plane {
+      top: -24px;
+      right: -8px;
+    }
+  }
+</style>

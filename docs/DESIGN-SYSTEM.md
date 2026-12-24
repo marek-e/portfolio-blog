@@ -31,6 +31,7 @@ The home page follows an exploration, so the footer can introduce a different en
 | Body, navigation, controls, captions, dates and tags              | Geist                 | default `font-sans`; `eyebrow` for small uppercase labels |
 | Code, technical diagrams, running metrics and identity signatures | MapleMono             | `font-mono`; use `tabular-nums` for changing metrics      |
 
+- The blog uses the self-hosted Caveat 600 Latin subset for short handwritten notes on the desk and beside postcards. Article text, controls and metadata keep the shared typefaces.
 - Fraunces carries the artistic character. Keep paragraphs and small UI text in Geist so the serif titles have room to stand out.
 - Use Geist for supporting text, including badges, breadcrumbs, footer copy and CV metadata. UI headings such as footer navigation and dialog titles use `font-sans` explicitly instead of inheriting the display serif.
 - MapleMono is a deliberate developer signature on code, technical diagrams, running numbers, the hero identity/music badge and the ID card's small header and reverse signature. It is not the default for every short string.
@@ -60,6 +61,10 @@ Minimum intensity:
 | Highlight marker | full token                                          | `/45`                            |
 
 Text stays `foreground`, `muted-foreground` or a pastel `-ink`. Never set body text in a raw pastel.
+
+### MDX
+
+Use `--mdx-accent` and `--mdx-ink` for theme accents such as code, tips and expandable sections. They use peach in light mode and lilac in dark mode. Tables use sky, quotes and citations use rose, and file trees use mint and butter. Preserve authored card and highlight colours, semantic callout colours and syntax highlighting.
 
 ## Surfaces
 
@@ -103,12 +108,13 @@ The contact panel's social links use the secondary `Button3D` in the 48px circul
 
 Home page project cards keep the classic flat pills: radiant for "Live" and pastel for "Code", both with 44px targets. The title link covers the card, so there is no separate details arrow. On a fine pointer, hovering the card fades in a pastel sheen, a soft contact glow and a brighter glass rim over 160ms. The artwork retains its subtle 4% zoom over the same duration; the card, text and action buttons stay still. Hovering "Live" or "Code" uses the button's own feedback instead. Keyboard focus on the card link reveals the highlight immediately. Reduced motion keeps the highlight without the artwork zoom. Carousel navigation uses `Button3D material="liquid"` in a 44px circular target, with the same CSS/SVG lens as the project cards. The desktop pagination pill uses the shared lens with quieter reflections and five 44px dot targets. Arrow targets reveal a luminous cyan-to-lilac circular fill on hover, with a quieter translucent fill in dark mode. Pagination hover brightens only the dot, without a background fill; keyboard focus retains its visible fill and outline. Live and Code pills use a quick glaze or tint; their feedback uses 160ms CSS opacity transitions and the existing strong ease-out. Hover feedback is limited to fine pointers, keyboard focus changes immediately, and reduced motion omits the artwork zoom. Other Button3D uses retain their default material.
 
-On a fine pointer, 3D buttons fade in a brighter copy of their glass lens over 200ms with the strong `--ease-out` curve. The glass brightens evenly, preserving its hue; the label, reflections and outer shape stay still. The brighter lens uses a static brightness and saturation filter, and only its opacity animates. Transitions reverse smoothly when interrupted. Disabled buttons and touch do not trigger hover; reduced motion uses a 160ms opacity fade. Press feedback lasts 160ms and does not animate keyboard presses.
+On a fine pointer, primary 3D buttons fade in a brighter copy of their glass lens over 200ms with the strong `--ease-out` curve. Secondary glass buttons brighten in 90ms and return in 110ms. Keep the lens, label and outer shape still. A static brightness and saturation filter gives the brighter lens its colour. Only its opacity animates. Transitions reverse smoothly when interrupted. Disabled buttons and touch skip hover feedback. Press feedback lasts 160ms and skips keyboard presses and reduced motion.
 
 All classic button sizes are pills. Variants:
 
 - `default`: the **radiant** primary (`btn-radiant`). A subtle orange gradient in light mode, purple in dark, with one soft top shine, a glow underneath and a semibold white label. Use it for the main action of a view.
 - `pastel`: white/card fill with the orange→rose→purple gradient ring. Use it for the secondary CTA next to a radiant one.
+- Use `variant="soft-pastel"` on `Button` or `Link` for a softly raised, single-colour pill. The `tone` prop accepts `peach`, `rose`, `lilac` (default), `sky`, `mint` or `butter`. The icon picks up the matching ink. Set `aria-pressed` on a toggle or `aria-current="page"` on the current link for the outlined, inset state.
 - `ghost`, `link`, `destructive`: standard.
 
 Radiant rules, learned from review:
@@ -123,7 +129,9 @@ Radiant rules, learned from review:
 
 Every variant has a visible hover cue, without moving: radiant gets a stronger glow and the light sweep, pastel swaps the orange and purple ends of its gradient border with a subtle primary-tinted fill, ghost a fill, destructive a stronger fill and shadow, and link an underline. Buttons don't lift on hover.
 
-The pastel button has one masked border layer, with a linear orange-to-rose-to-purple blend spread across the full width so long pills keep smooth colour transitions. The oversized gradient covers the border throughout its half-turn rotation over 500ms with the strong ease-in-out curve `cubic-bezier(0.77, 0, 0.175, 1)`, reversing smoothly on leave, while the pill and label stay still. There is no static gradient underneath the moving border. The fill tint fades over 250ms with the same easing as the border. Keyboard focus and reduced motion keep the border stationary. Disabled controls do not trigger either effect.
+The pastel button uses one 2px masked border. A full-width orange-to-rose-to-purple gradient turns 180° in 220ms with `cubic-bezier(0.23, 1, 0.32, 1)`. A narrow highlight crosses the same mask in 260ms. Both reverse in 160ms on leave. The primary tint fades in over 90ms and out over 110ms. The pill and label stay still. Keyboard focus shows the tint immediately. Reduced motion keeps the tint and skips the sweep. Disabled controls skip both effects.
+
+Choose the secondary button icon class by action. Use `btn-icon-search` for the magnifier, `btn-icon-forward` and `btn-icon-back` for navigation, and `btn-icon-external` for outbound links. The `btn-icon-copy`, `btn-icon-code` and `btn-icon-print` classes move individual paths in `Copy01Icon`, `SourceCodeIcon` and `PrinterIcon`. Check the path order when replacing these icons. Keep confirmation icons still. Icon motion requires a fine pointer and respects reduced motion.
 
 The radiant glow is always on at full strength. Hover only intensifies it; it must never appear only on hover.
 
@@ -137,7 +145,7 @@ From `src/components/shared/HandDrawn.tsx`:
 
 - `MarkedText`: italic Fraunces word with a marker underline that draws in on load. Desktop keeps the original two 4px strokes. Mobile uses only the first stroke at 2.5px, with a shallower shape so it stays distinct from the letters.
 - `Doodle name="underline|squiggle|sparkle|arrow|loop|circle"`: inherits `currentColor`; `draw` animates the reveal.
-- `.hand-underline` (global CSS) and prose links: hand-drawn SVG stroke as a background that repeats on every wrapped line. It thickens and turns primary on hover.
+- `.hand-underline` (global CSS) and prose links: hand-drawn SVG stroke as a background that repeats on every wrapped line. The stroke stays below descenders at a fixed size. Hover and keyboard focus change the link text to the theme’s MDX ink.
 
 One flourish per section at most. Don't sprinkle doodles.
 
@@ -149,7 +157,7 @@ One flourish per section at most. Don't sprinkle doodles.
 - The identity pill morphs over 400ms into a 280×88px background music panel with 24px corners. A clear centre, 10px backdrop blur, narrow rim and soft reflections replace the heavy capsule bevel. The portrait appears only in the closed badge; the expanded panel uses a small music note, a 36px brand-coloured play button inside a 44px target, and a thin volume track. Maple Mono is shared across both states. Playback status stays available to screen readers, and errors replace the title visibly. Music starts only from the play button, defaults to 35% volume, loops and persists across client navigation. A single 44px floating Button3D with a filled stop icon and a translated hover/focus tooltip is visible only during playback, hides while the footer is in view, and stops and resets the track when activated. The heading stays still during the morph. Keyboard activation and reduced motion switch immediately; reduced transparency and increased contrast use an opaque face.
 - In light mode, the navbar adds a faint foreground contour and a soft contact shadow so it remains distinct against pale page backgrounds.
 - The desktop navbar hover pill uses the shared `GlassMaterial` lens with a stronger primary-coloured face and rim, tinted highlights and subdued white reflections. It moves between links over 200ms using transforms; reduced motion places it immediately.
-- The theme switch highlights the navbar's rounded right end on hover or keyboard focus. A neutral fill and a soft vertical divider fade in over 180ms while the icon stays still. The endcap is part of the clickable control; mobile keeps a 44px target. Reduced motion removes the fade, and increased contrast uses a solid fill. Outside the navbar, the switch stays unboxed.
+- The theme switch highlights the navbar's rounded right end on hover or keyboard focus. A neutral fill and a soft vertical divider fade in over 160ms on hover and appear immediately on keyboard focus. The icon stays still. The endcap is part of the clickable control; mobile keeps a 44px target. Reduced motion removes the fade, and increased contrast uses a solid fill. Outside the navbar, the switch stays unboxed.
 - Floating hashtag stickers (desktop): translucent 3D glass pills.
   - Use the same `GlassMaterial` SVG lens as `Button3D`, with curved reflections, a thin coloured contour and a bright lower edge. Its geometry measures the untransformed pill so parallax cannot distort the rounded ends.
   - Pastel material tokens preserve each tag's colour. A translucent face and soft shadow give the pills depth over the photo without backdrop blur or a stacked lip.
@@ -171,11 +179,27 @@ One flourish per section at most. Don't sprinkle doodles.
 
 ## Motion
 
+Use the shared tokens in `src/styles/global.css` for the journal and classic controls. Use `--ease-out` for direct feedback, `--ease-in-out` for travel between two resting positions and `--ease-spring` for small accents.
+
+| Token                 | Duration | Use                              |
+| --------------------- | -------- | -------------------------------- |
+| `--motion-feedback`   | 100ms    | Fades and popover exits          |
+| `--motion-press`      | 130ms    | Button presses                   |
+| `--motion-quick`      | 160ms    | Hover, release and popover entry |
+| `--motion-standard`   | 200ms    | Disclosures and artwork          |
+| `--motion-expressive` | 240ms    | Stamp and book                   |
+| `--motion-entrance`   | 350ms    | Scene and theme reveals          |
+| `--motion-ambient`    | 3.6s     | Steam and glints                 |
+
+Keep the journal’s paper angles fixed. Hover feedback belongs to the clickable link or button. Let the illustration follow the paper by 20ms and the stamp by 40ms. Keyboard and reduced-motion users get the destination state immediately. Pause background scenes outside the viewport.
+
 - Allowed: entrance reveals, hover/focus feedback, the title marker draw-in, sticker float and parallax, the scroll hint, the timeline line drawing on scroll.
 - Everything decorative stops under `prefers-reduced-motion`.
 - Scroll-driven animations must leave content fully visible when unsupported (Firefox) or before JS loads. A section must never render as a blank gap.
 
-Code-copy feedback updates immediately and crossfades over 160ms, without shrinking icons to zero. File-tree folders reverse from their current height over 150ms; blog disclosures use a reversible 250ms expansion. Keyboard activation and reduced motion switch these states immediately. Menus and tooltips keep opacity feedback under reduced motion and skip animation for Base UI's instant states. Running totals update immediately when the time range changes. The desktop language tab reveals through translation over 200ms, with immediate keyboard focus and a fully visible reduced-motion state. Shared classic buttons transition only colour, opacity and press transforms over 160ms; hover filters and shadows change without interpolation. These controls use the strong ease-out curve `cubic-bezier(0.23, 1, 0.32, 1)`.
+Code blocks share a folder tab with a language icon and a shallow paper edge. The copy button sits beside the code on wide sheets and moves beside the tab when the sheet is 32rem or narrower. Long lines scroll inside the sheet.
+
+Code-copy feedback updates immediately and crossfades over 160ms, without shrinking icons to zero. File-tree folders reverse from their current height over 150ms; blog disclosures use a reversible 200ms expansion and 160ms collapse. Keyboard activation and reduced motion switch these states immediately. Menus and tooltips keep opacity feedback under reduced motion and skip animation for Base UI's instant states. Running totals update immediately when the time range changes. The desktop language tab reveals through translation over 200ms, with immediate keyboard focus and a fully visible reduced-motion state. Shared classic buttons use 130ms for a press and 160ms for release, colour and opacity changes. Their hover filters and shadows change without interpolation. These controls use the strong ease-out curve `cubic-bezier(0.23, 1, 0.32, 1)`.
 
 ## Edge artifacts
 

@@ -15,17 +15,26 @@ function PastelBorder() {
 }
 
 const buttonVariants = cva(
-  "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 relative rounded-full border border-transparent text-sm font-medium aria-invalid:ring-[3px] [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,opacity,transform,scale] duration-160 ease-[cubic-bezier(0.23,1,0.32,1)] focus-visible:transition-none active:not-focus-visible:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 group/button select-none",
+  "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive dark:aria-invalid:border-destructive/50 relative rounded-full border border-transparent text-sm font-medium aria-invalid:ring-[3px] [&_svg:not([class*='size-'])]:size-4 inline-flex items-center justify-center whitespace-nowrap transition-[color,background-color,border-color,opacity,transform,scale] duration-(--motion-quick) ease-out active:duration-(--motion-press) motion-reduce:transition-none focus-visible:transition-none active:not-focus-visible:scale-[0.97] motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none shrink-0 [&_svg]:shrink-0 group/button select-none",
   {
     variants: {
       variant: {
         default: 'btn-radiant',
         pastel: 'btn-pastel text-foreground',
+        'soft-pastel': 'btn-soft-pastel cursor-pointer',
         ghost:
-          'hover:bg-muted hover:text-foreground dark:hover:bg-muted/60 aria-expanded:bg-muted aria-expanded:text-foreground',
+          'btn-ghost hover:bg-muted hover:text-foreground dark:hover:bg-muted/60 aria-expanded:bg-muted aria-expanded:text-foreground',
         destructive:
           'bg-destructive/10 hover:bg-destructive/20 hover:shadow-md hover:shadow-destructive/15 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/20 text-destructive focus-visible:border-destructive/40 dark:hover:bg-destructive/30',
         link: 'text-primary underline-offset-4 hover:underline active:scale-100',
+      },
+      tone: {
+        peach: '[--soft-fill:var(--pastel-peach)] [--soft-ink:var(--pastel-peach-ink)]',
+        rose: '[--soft-fill:var(--pastel-rose)] [--soft-ink:var(--pastel-rose-ink)]',
+        lilac: '[--soft-fill:var(--pastel-lilac)] [--soft-ink:var(--pastel-lilac-ink)]',
+        sky: '[--soft-fill:var(--pastel-sky)] [--soft-ink:var(--pastel-sky-ink)]',
+        mint: '[--soft-fill:var(--pastel-mint)] [--soft-ink:var(--pastel-mint-ink)]',
+        butter: '[--soft-fill:var(--pastel-butter)] [--soft-ink:var(--pastel-butter-ink)]',
       },
       size: {
         default:
@@ -54,14 +63,22 @@ const buttonVariants = cva(
 
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   (
-    { className, variant = 'default', size = 'default', animation = 'none', children, ...props },
+    {
+      className,
+      variant = 'default',
+      tone,
+      size = 'default',
+      animation = 'none',
+      children,
+      ...props
+    },
     ref
   ) => {
     return (
       <ButtonPrimitive
         ref={ref}
         data-slot="button"
-        className={cn(buttonVariants({ variant, size, animation, className }))}
+        className={cn(buttonVariants({ variant, tone, size, animation, className }))}
         {...props}
       >
         {variant === 'pastel' && <PastelBorder />}
@@ -76,14 +93,22 @@ type LinkProps = React.ComponentPropsWithRef<'a'> & VariantProps<typeof buttonVa
 
 const Link = forwardRef<HTMLAnchorElement, LinkProps>(
   (
-    { className, variant = 'default', size = 'default', animation = 'none', children, ...props },
+    {
+      className,
+      variant = 'default',
+      tone,
+      size = 'default',
+      animation = 'none',
+      children,
+      ...props
+    },
     ref
   ) => {
     return (
       <a
         ref={ref}
         data-slot="link"
-        className={cn(buttonVariants({ variant, size, animation, className }))}
+        className={cn(buttonVariants({ variant, tone, size, animation, className }))}
         {...props}
       >
         {variant === 'pastel' && <PastelBorder />}

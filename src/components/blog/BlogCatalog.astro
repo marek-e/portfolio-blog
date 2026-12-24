@@ -1,0 +1,1004 @@
+---
+import { Icon } from '@/components/shared/Icon';
+import { Button, Link } from '@/components/ui/button';
+import JournalIcon from './JournalIcon.astro';
+import { badgeVariants } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import SectionHeading from '@/components/shared/SectionHeading.astro';
+import { Doodle } from '@/components/shared/HandDrawn';
+import {
+  Check,
+  ArrowDown01Icon,
+  ArrowLeft02Icon,
+  ArrowRight02Icon,
+} from '@hugeicons/core-free-icons';
+import Postcard from './Postcard.astro';
+import PostMeta from './PostMeta.astro';
+import PostTags from './PostTags.astro';
+import PostTitle from './PostTitle.astro';
+import { getLangFromUrl, getTranslatedPath, getTranslations } from '@/i18n';
+import { estimateReadingTime, getSlug } from '@/lib/blog';
+import {
+  categories,
+  tagKey,
+  tagLabel,
+  postTopics,
+  mainTopic,
+  tagVariants,
+} from '@/lib/blog-design';
+import type { BlogPost } from '@/lib/blog-routes';
+
+interface Props {
+  posts: BlogPost[];
+}
+const { posts } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const path = getTranslatedPath(lang);
+const t = getTranslations(lang).blog;
+const articleLinkClass =
+  'focus-visible:after:outline-foreground block after:absolute after:inset-0 after:z-1 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-4';
+const categoryTones = {
+  ai: 'rose',
+  web: 'sky',
+  tools: 'mint',
+  learning: 'lilac',
+  security: 'butter',
+} as const;
+const groups = Object.keys(categories) as (keyof typeof categories)[];
+const entries = posts.map(({ id, data, body }) => {
+  const tags = data.tags.map(tagKey);
+  const topics = postTopics(tags);
+  return {
+    ...data,
+    slug: getSlug(id, lang),
+    topics,
+    keys: tags,
+    previewTags: tags
+      .filter((tag) => !Object.hasOwn(categories, tag) && !categories.ai.includes(tag))
+      .slice(0, 2),
+    minutes: estimateReadingTime(body ?? ''),
+  };
+});
+const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
+  tagLabel(a, lang).localeCompare(tagLabel(b, lang), lang)
+);
+---
+
+<section id="fresh" aria-labelledby="fresh-title">
+  <div class="fresh-heading" data-scene>
+    <SectionHeading title={t.fresh} id="fresh-title" class="section-title" />
+    <Doodle name="sparkle" className="text-marker w-6 self-start" />
+    <Link
+      variant="link"
+      href="#browse"
+      className="archive-link ml-auto h-11 gap-2 px-3 font-semibold md:text-base"
+      ><span class="hand-underline-hover">{t.toArchive}</span><Doodle
+        name="arrow"
+        className="text-marker size-8 h-5 -rotate-[24deg]"
+        strokeWidth={2}
+      /></Link
+    >
+  </div>
+  <div class="posts">
+    {
+      entries.slice(0, 3).map((post, i) => {
+        const href = path(`/blog/${post.slug}`);
+        const topic = mainTopic(post.tags);
+        return (
+          <article class={i === 0 ? 'featured' : 'recent'}>
+            <div class="picture">
+              <Postcard
+                slug={post.slug}
+                date={post.publishDate}
+                variant={i === 0 ? 'latest' : 'card'}
+              />
+            </div>
+            <div class="details">
+              <PostTags tags={post.previewTags} topic={topic} filter />
+              <h3 class="font-display-soft">
+                <a href={href} class:list={[articleLinkClass, 'after:rounded-2xl']}>
+                  {i === 0 && <span class="sr-only">{t.latest} · </span>}
+                  {i === 0 ? <PostTitle title={post.title} slug={post.slug} /> : post.title}
+                </a>
+              </h3>
+              <p class="description">{post.description}</p>
+              <div class="post-footer">
+                <PostMeta date={post.publishDate} readingTime={post.minutes} />
+                <span
+                  class="read inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 text-base font-semibold whitespace-nowrap text-[var(--ink)]"
+                  aria-hidden="true"
+                >
+                  <span class="hand-underline-hover">{t.readMore}</span>
+                  <Doodle
+                    name="arrow"
+                    className="text-marker size-9 h-6 -rotate-[24deg]"
+                    strokeWidth={2}
+                  />
+                </span>
+              </div>
+            </div>
+          </article>
+        );
+      })
+    }
+  </div>
+</section>
+<section id="browse" aria-labelledby="browse-label">
+  <div class="garden" aria-hidden="true"></div>
+  <div class="bar" data-scene>
+    <div class="browse-heading">
+      <SectionHeading title={t.browse} id="browse-label" class="section-title" />
+      <Doodle name="arrow" strokeWidth={1.5} className="w-12 rotate-45" draw />
+    </div>
+    <div class="flight" aria-hidden="true">
+      <i class="stationery"></i><svg
+        viewBox="0 0 130 40"
+        fill="none"
+        stroke="currentColor"
+        stroke-dasharray="2 4"
+        ><path d="M2 25C55 59 44 -10 32 8S43 42 73 26 110 9 128 23"></path></svg
+      >
+    </div>
+    <div class="filters">
+      <label class="search relative min-w-0 flex-1">
+        <JournalIcon
+          name="search"
+          small
+          class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-[var(--muted-ink)]"
+        />
+        <Input
+          id="article-search"
+          type="search"
+          aria-keyshortcuts="/"
+          aria-label={t.search}
+          placeholder={t.searchPlaceholder}
+          className="h-11 rounded-full border-0 pr-10 pl-10 transition-none placeholder:text-sm placeholder:text-[var(--muted-ink)] focus-visible:ring-0 md:text-base dark:bg-transparent"
+        />
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+      <Button
+        className="toggle h-11 gap-1 px-2 font-semibold min-[360px]:gap-2 min-[360px]:px-3 sm:px-4"
+        variant="ghost"
+        popoverTarget="tags"
+        aria-controls="tags"
+      >
+        <JournalIcon name="tag" small class="size-4 max-sm:hidden" />
+        <span class="truncate" data-all-tags={t.allTags}>{t.allTags}</span><Icon
+          icon={ArrowDown01Icon}
+          className="size-4"
+        />
+      </Button>
+    </div>
+  </div>
+  <div id="tags" popover="auto" role="group" aria-label={t.allTags}>
+    {
+      tags.map((tag) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="min-h-11 h-auto justify-between rounded-xl px-3 py-1 text-left text-sm whitespace-normal"
+          data-tag={tag}
+          aria-pressed={false}
+        >
+          <span>{tagLabel(tag, lang)}</span>
+          <Icon icon={Check} strokeWidth={2.5} className="size-5" />
+          <small class="text-xs tabular-nums" />
+        </Button>
+      ))
+    }
+  </div>
+  <div class="categories">
+    {
+      groups.map((key) => {
+        const count = entries.filter((item) => item.topics.includes(key)).length;
+        return (
+          <Button
+            variant="soft-pastel"
+            tone={categoryTones[key]}
+            size="lg"
+            className="h-auto min-h-15 gap-2 overflow-hidden px-2 text-left motion-reduce:transition-none lg:gap-4"
+            data-topic={key}
+            data-chip={badgeVariants({
+              variant: tagVariants[key],
+              className: 'journal-tape h-8 text-sm border-0 rounded-none px-3 tracking-normal',
+            })}
+            aria-pressed={false}
+            disabled={!count}
+          >
+            <span
+              class="topic-icon relative grid w-6 shrink-0 place-items-center self-stretch lg:w-8 xl:w-9"
+              aria-hidden="true"
+            >
+              <JournalIcon name={key} class="size-7 lg:size-9 xl:size-11" />
+              <i class="bookmark">
+                <Icon icon={Check} strokeWidth={2.5} className="size-4 lg:size-5 xl:size-6" />
+              </i>
+            </span>
+            <span class="py-3 lg:py-4">
+              <strong>{t.categories[key]}</strong>
+              <small>
+                {count} {count === 1 ? t.article : t.articles}
+              </small>
+            </span>
+          </Button>
+        );
+      })
+    }
+  </div>
+  <div class="summary" hidden>
+    <button class="remove-topic" hidden><span></span></button>
+    <button class="remove-tag journal-tag" hidden></button>
+    <span
+      role="status"
+      class="text-sm tabular-nums"
+      data-one={t.article}
+      data-many={t.articles}
+      data-empty={t.noMatches}></span>
+    <Button variant="ghost" className="reset h-11 gap-2 px-3"
+      >{t.reset} <span aria-hidden="true">×</span></Button
+    >
+  </div>
+  <div class="empty" hidden>
+    <img src="/images/blog/detective.webp" alt="" width="140" height="131" loading="lazy" />
+  </div>
+  {
+    entries.length > 3 && (
+      <div class="archive" data-scene>
+        <i class="botanical mailbox" aria-hidden="true" />
+        <SectionHeading title={`${t.archive} ${t.archiveAccent}`} class="section-title" />
+      </div>
+    )
+  }
+  <div class="results">
+    {
+      entries.map((post, i) => {
+        const href = path(`/blog/${post.slug}`);
+        return (
+          <article
+            class="older"
+            hidden={i < 3}
+            data-topics={post.topics.join(' ')}
+            data-tags={post.keys.join(' ')}
+            data-search={[
+              post.title,
+              post.description,
+              ...post.keys,
+              ...post.tags.map((tag) => tagLabel(tag, lang)),
+              ...post.topics.map((topic) => t.categories[topic]),
+            ].join(' ')}
+          >
+            <div class="mini">
+              <Postcard slug={post.slug} date={post.publishDate} variant="thumbnail" />
+            </div>
+            <div class="details">
+              <PostTags tags={post.previewTags} topic={mainTopic(post.tags)} filter />
+              <h3 class="font-display-soft">
+                <a href={href} class:list={[articleLinkClass, 'focus-visible:after:rounded-lg']}>
+                  {post.title}
+                </a>
+              </h3>
+              <PostMeta date={post.publishDate} readingTime={post.minutes} />
+            </div>
+            <span class="round grid size-11 place-items-center" aria-hidden="true">
+              <Doodle
+                name="arrow"
+                className="text-marker size-9 h-6 -rotate-[24deg]"
+                strokeWidth={2}
+              />
+            </span>
+          </article>
+        );
+      })
+    }
+  </div>
+  <nav class="pagination" aria-label={t.pages} hidden>
+    <Button
+      variant="ghost"
+      size="icon"
+      className="border-border size-11"
+      aria-label={t.previous}
+      data-step="-1"
+    >
+      <Icon icon={ArrowLeft02Icon} className="size-5" />
+    </Button>
+    <span aria-live="polite"></span>
+    <Button
+      variant="ghost"
+      size="icon"
+      className="border-border size-11"
+      aria-label={t.next}
+      data-step="1"
+    >
+      <Icon icon={ArrowRight02Icon} className="size-5" />
+    </Button>
+  </nav>
+</section>
+<script>
+  import { initCatalog } from './catalog';
+  document.addEventListener('astro:page-load', () => {
+    const catalog = document.querySelector<HTMLElement>('#browse');
+    if (catalog) initCatalog(catalog);
+  });
+</script>
+<style>
+  #fresh,
+  #browse {
+    position: relative;
+    width: min(84%, 1200px);
+    margin: auto;
+    padding: 32px 0 64px;
+  }
+  #fresh {
+    padding-bottom: 0;
+  }
+  .fresh-heading,
+  .browse-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .fresh-heading {
+    flex-wrap: wrap;
+  }
+  .garden {
+    position: absolute;
+    height: 400px;
+    top: -74px;
+    inset-inline: calc(50% - 50vw);
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent, var(--paper) 24% 76%, transparent),
+      var(--landscape) left 48% / 140% auto;
+    mask: linear-gradient(transparent, black 45%, transparent);
+    opacity: 0.5;
+  }
+  .garden:after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 72%;
+    background: var(--landscape) right 50% / 500% auto;
+    mask: linear-gradient(90deg, transparent, black);
+  }
+  .details {
+    container-type: inline-size;
+  }
+  .posts .details > :global(.post-labels) {
+    margin-bottom: 14px;
+  }
+  .details :global(.post-labels a) {
+    position: relative;
+    z-index: 2;
+  }
+  .post-footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    justify-content: space-between;
+    color: var(--muted-ink);
+  }
+  @container (max-width: 425px) {
+    .post-footer :global(.read) span {
+      display: none;
+    }
+    .post-footer :global(.read svg) {
+      color: color-mix(in oklab, var(--primary) 75%, var(--ink));
+    }
+  }
+  @container (max-width: 360px) {
+    .post-footer :global(p) {
+      font-size: 0.8rem;
+      column-gap: 8px;
+    }
+  }
+  @container (max-width: 320px) {
+    .post-footer {
+      gap: 4px;
+    }
+    .post-footer :global(p) {
+      row-gap: 2px;
+    }
+  }
+  .search kbd {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0 7px;
+    color: var(--muted-ink);
+    pointer-events: none;
+  }
+  .search:focus-within kbd,
+  .search:has(input:not(:placeholder-shown)) kbd {
+    display: none;
+  }
+  .empty img {
+    margin: 24px auto;
+  }
+  .summary,
+  .empty,
+  .bar,
+  .categories {
+    position: relative;
+  }
+  .bar,
+  .browse-heading,
+  .flight,
+  .archive,
+  .pagination,
+  .summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .bar {
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .recent h3 {
+    text-wrap: balance;
+  }
+  .browse-heading,
+  .archive,
+  h3 {
+    letter-spacing: -0.043em;
+    font-weight: 550;
+    line-height: 1.1;
+    text-wrap: pretty;
+  }
+  .browse-heading :global(h2) {
+    font-size: clamp(30px, 3vw, 49px);
+  }
+  .flight {
+    flex: 1;
+    justify-content: end;
+    gap: 0;
+    min-width: 0;
+    margin-right: 1%;
+  }
+  .flight .stationery {
+    width: 45px;
+    background-position: right center;
+  }
+  .flight svg {
+    width: min(110px, 54%);
+    color: var(--plum);
+  }
+  .filters {
+    anchor-name: --archive-filters;
+    display: flex;
+    align-items: center;
+    width: min(45%, 460px);
+    padding: 3px;
+    background: color-mix(in oklab, var(--card) 75%, var(--paper));
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .filters:has(input:focus) {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  }
+  @media (forced-colors: active) {
+    .filters:has(input:focus) {
+      outline: 2px solid Highlight;
+    }
+  }
+  .search:focus-within :global(svg) {
+    color: var(--primary);
+  }
+  .filters .toggle {
+    max-width: 48%;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+  }
+  #browse:has(#tags:popover-open) .toggle,
+  #tags :global(button[aria-pressed='true']) {
+    background: var(--wash);
+    color: var(--ink);
+  }
+  .filters .toggle:focus-visible,
+  #tags :global(button:focus-visible) {
+    outline-color: var(--primary);
+  }
+  #browse:has(#tags:popover-open) .toggle :global(svg:last-child) {
+    transform: scaleY(-1);
+  }
+  .categories {
+    --gap: clamp(10px, 1.7vw, 26px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .categories :global([data-topic]) {
+    flex: 1 0 16%;
+  }
+  .categories :global([data-topic]:focus-visible) {
+    outline-color: var(--soft-accent);
+  }
+  .categories :global([data-topic][aria-pressed='true']) {
+    --soft-strength: 72%;
+    border-color: transparent;
+    box-shadow:
+      inset 0 2px 6px color-mix(in srgb, var(--soft-accent) 15%, transparent),
+      inset 0 -2px 4px rgb(255 255 255 / var(--soft-glow));
+  }
+  :global(.dark) .categories :global([data-topic][aria-pressed='true']) {
+    --soft-strength: 34%;
+  }
+  .bookmark {
+    display: grid;
+    place-items: center;
+    position: absolute;
+    inset: -1px 5% 18%;
+    background: var(--soft-accent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%);
+    transform: translateY(-102%);
+  }
+  .bookmark :global(svg) {
+    color: var(--background);
+  }
+  @media (forced-colors: active) {
+    .bookmark {
+      background: Highlight;
+    }
+    .bookmark :global(svg) {
+      color: HighlightText;
+    }
+  }
+  [aria-pressed='true'] .bookmark {
+    transform: translateY(0);
+  }
+  [aria-pressed='true'] .topic-icon > :global(svg) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .categories:not(:has(:focus-visible)) .bookmark {
+      transition: transform var(--motion-press) var(--ease-out);
+    }
+    .categories:not(:has(:focus-visible)) :global([aria-pressed='true']) .bookmark {
+      transition-duration: var(--motion-standard);
+    }
+    .categories:not(:has(:focus-visible)) .topic-icon > :global(svg) {
+      transition: opacity var(--motion-feedback) var(--ease-out);
+    }
+  }
+  .categories span {
+    color: var(--ink);
+    line-height: 1.28;
+  }
+  .categories strong {
+    font-weight: 600;
+    font-size: clamp(0.875rem, 1.2vw, 1.125rem);
+  }
+  .categories small {
+    display: block;
+    color: color-mix(in srgb, var(--ink) 82%, transparent);
+    font-weight: 400;
+    font-size: clamp(0.75rem, 0.98vw, 0.9rem);
+    margin-top: 3px;
+  }
+  @media (max-width: 900px) {
+    .categories :global([data-topic]) {
+      flex: 0 0 calc((100% - 2 * var(--gap)) / 3);
+    }
+  }
+  @media (max-width: 575px) {
+    .categories :global([data-topic]) {
+      flex-basis: calc((100% - var(--gap)) / 2);
+    }
+    .categories strong {
+      font-size: clamp(0.75rem, 3.55vw, 0.9rem);
+    }
+  }
+  #tags {
+    width: min(460px, 90vw);
+    max-height: min(46dvh, 384px);
+    margin: auto;
+    padding: 8px;
+    background: color-mix(in oklab, var(--card) 75%, var(--paper));
+    border: 1px solid var(--rule);
+    border-radius: 22px;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 14%);
+    color: var(--ink);
+    overscroll-behavior: contain;
+  }
+  @supports (position-area: bottom span-left) {
+    #tags {
+      position-anchor: --archive-filters;
+      position-area: bottom span-left;
+      position-try-fallbacks: flip-block;
+      position-try-order: most-height;
+      justify-self: end;
+      inset: auto;
+      margin: 8px 0;
+      width: min(460px, anchor-size(width));
+    }
+  }
+  #tags:popover-open {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.25rem), 1fr));
+    column-gap: 8px;
+  }
+  #tags small {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    border-radius: 6px;
+    min-width: 20px;
+    text-align: center;
+    line-height: 20px;
+    color: var(--muted-ink);
+  }
+  #tags :global([aria-pressed='false'] svg),
+  #tags :global([aria-pressed='true']) small {
+    display: none;
+  }
+  .summary {
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+
+  .summary button {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .reset {
+    margin-left: auto;
+    color: var(--ink);
+  }
+  .posts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 6%;
+    margin-top: clamp(54px, 5vw, 90px);
+  }
+  article {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+  }
+  .posts h3 a::after {
+    margin: min(-30px, -8%) -3% 0;
+  }
+  @media (min-width: 768px) {
+    .featured h3 a::after {
+      margin: -2.5% -1% 0;
+    }
+  }
+  .recent .description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    color: var(--muted-ink);
+  }
+  .recent .picture {
+    margin-bottom: 38px;
+  }
+  .recent .details {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .recent h3 {
+    margin-bottom: 0;
+  }
+  .recent {
+    display: flex;
+    flex-direction: column;
+  }
+  .mini {
+    width: 100%;
+  }
+  .older:is([data-reading]:hover, :has(h3 a:focus-visible)) {
+    background: linear-gradient(90deg, transparent, var(--wash) 14%, transparent);
+  }
+  .results {
+    position: relative;
+    overflow-anchor: none;
+  }
+  .featured {
+    grid-column: 1/-1;
+  }
+  .featured,
+  .older {
+    display: grid;
+    align-items: center;
+  }
+  .featured {
+    grid-template-columns: 46% minmax(0, 1fr);
+    gap: 7%;
+    margin-bottom: 76px;
+  }
+  .picture {
+    display: block;
+    pointer-events: none;
+  }
+  .featured .picture {
+    margin-left: 2%;
+  }
+  .featured h3 {
+    font-size: clamp(30px, 3.26vw, 47px);
+    line-height: 1.09;
+    text-wrap: balance;
+  }
+  h3 {
+    font-size: clamp(26px, 2.3vw, 37px);
+    margin-bottom: 16px;
+  }
+  .featured .description {
+    color: var(--muted-ink);
+    text-wrap: pretty;
+  }
+  .posts article:is([data-reading]:hover, :has(h3 a:focus-visible)) .read span {
+    background-size: 100% 0.4em;
+  }
+  :is(.recent, .older)[data-reading]:hover h3 a,
+  :is(.recent, .older) h3 a:focus-visible {
+    text-decoration: underline;
+    text-decoration-color: var(--marker);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.13em;
+  }
+  .description {
+    font-size: 1.05rem;
+    line-height: 1.58;
+    margin: 17px 0;
+  }
+  .recent {
+    padding-inline: 3%;
+    margin-bottom: 55px;
+  }
+
+  .archive {
+    position: relative;
+    margin: 60px 0 16px;
+    font-size: clamp(34px, 3.8vw, 60px);
+  }
+  .archive:after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 8px);
+    opacity: 0.35;
+    margin-left: 20px;
+  }
+  .archive .mailbox {
+    width: 124px;
+    background-position: right top;
+    transform: rotate(-4deg);
+    margin-right: 7px;
+  }
+  .older {
+    grid-template-columns: 116px 1fr 46px;
+    gap: 2.5%;
+    border-bottom: 2px dotted var(--rule);
+    padding: 28px 10px 28px 0;
+  }
+  .older .details > :global(p) {
+    color: var(--muted-ink);
+  }
+  .older h3 {
+    font-size: clamp(23px, 1.88vw, 30px);
+    margin: 8px 0 12px;
+  }
+  .older h3 a::after {
+    bottom: -2px;
+  }
+  .pagination {
+    justify-content: center;
+    margin-top: 36px;
+    font-variant-numeric: tabular-nums;
+  }
+  #browse [hidden] {
+    display: none;
+  }
+  @keyframes flutter {
+    0%,
+    100% {
+      transform: rotate(-25deg);
+    }
+    45% {
+      transform: translateY(-5px) rotate(-12deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flight i {
+      animation: flutter 3s ease-in-out infinite;
+    }
+    #tags {
+      --origin: top right;
+      --offset: -4px;
+    }
+    #tags:not([data-instant]) {
+      transform-origin: var(--origin);
+      transition:
+        opacity var(--motion-feedback) var(--ease-out),
+        transform var(--motion-feedback) var(--ease-out),
+        display var(--motion-feedback) allow-discrete,
+        overlay var(--motion-feedback) allow-discrete;
+    }
+    #tags[data-above] {
+      --origin: bottom right;
+      --offset: 4px;
+    }
+    #tags:not([data-instant]):not(:popover-open) {
+      opacity: 0;
+      transform: translateY(var(--offset)) scale(0.98);
+      pointer-events: none;
+    }
+    #tags:not([data-instant]):popover-open {
+      transition-duration: var(--motion-quick);
+      @starting-style {
+        opacity: 0;
+        transform: translateY(var(--offset)) scale(0.98);
+      }
+    }
+    #browse:not(:has(#tags[data-instant])) .toggle :global(svg:last-child) {
+      transition: transform var(--motion-quick) var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .round,
+      .read :global(svg) {
+        transition: transform var(--motion-quick) var(--ease-out);
+      }
+      .posts article[data-reading]:hover .read :global(svg),
+      .older[data-reading]:hover .round {
+        transform: translateX(4px);
+      }
+    }
+  }
+  @media (max-width: 1120px) {
+    #fresh,
+    #browse {
+      width: 88%;
+    }
+    .bar {
+      gap: 12px;
+    }
+    .browse-heading {
+      margin-right: auto;
+    }
+    .flight {
+      display: none;
+    }
+    .older {
+      grid-template-columns: 18% 1fr 46px;
+    }
+  }
+  @media (max-width: 900px) {
+    .bar {
+      flex-wrap: wrap;
+    }
+    .browse-heading {
+      width: 100%;
+    }
+    .filters {
+      width: 100%;
+    }
+    .featured {
+      gap: 6%;
+    }
+    .featured h3 {
+      font-size: 30px;
+    }
+  }
+  @media (max-width: 767px) {
+    #fresh,
+    #browse {
+      width: 89%;
+      padding: 20px 0 50px;
+    }
+    .garden {
+      background-size:
+        auto,
+        auto 100%;
+      opacity: 0.23;
+    }
+    #fresh {
+      padding-bottom: 0;
+    }
+    .fresh-heading {
+      gap: 4px;
+    }
+    .search kbd {
+      display: none;
+    }
+    .search :global(input) {
+      padding-right: 4px;
+    }
+    .fresh-heading :global(a) {
+      margin-left: -12px;
+    }
+    .fresh-heading :global(svg.w-6) {
+      display: none;
+    }
+    .fresh-heading :global(h2),
+    .browse-heading :global(h2),
+    .archive :global(h2) {
+      font-size: clamp(1.58rem, 6.8vw, 2.1rem);
+    }
+    .bar {
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .browse-heading {
+      font-size: clamp(25px, 6.9vw, 34px);
+      gap: 6px;
+    }
+    .browse-heading > :global(svg) {
+      width: 22px;
+    }
+    .posts {
+      display: block;
+      margin-top: max(48px, 10vw);
+    }
+    .featured {
+      display: block;
+      margin-bottom: max(42px, 10vw);
+    }
+    .featured .picture,
+    .recent .picture {
+      margin: 0 auto 30px;
+      width: 93%;
+    }
+    .featured h3 {
+      font-size: clamp(29px, 7.8vw, 39px);
+    }
+    .recent {
+      padding: 0;
+      margin-bottom: max(46px, 10vw);
+    }
+    .archive {
+      font-size: clamp(25px, 6.8vw, 36px);
+      margin-bottom: 0;
+      gap: 8px;
+    }
+    .archive .mailbox {
+      width: 70px;
+      margin: 0;
+    }
+    .archive:after,
+    .older .round {
+      display: none;
+    }
+    .older {
+      grid-template-columns: 70px 1fr;
+      align-items: start;
+      gap: 12px;
+      padding: 24px 0;
+    }
+    .older h3 {
+      margin: 10px 0 14px;
+      font-size: 1.24rem;
+    }
+    .description {
+      font-size: 1rem;
+    }
+  }
+  @media (max-width: 575px) {
+    .summary {
+      gap: 6px;
+    }
+    .summary .reset {
+      padding-inline: 5px;
+      font-size: 0.81rem;
+    }
+    .older {
+      container-type: inline-size;
+      align-items: center;
+      row-gap: 10px;
+    }
+    .older .details {
+      display: contents;
+    }
+    .older h3,
+    .older .details > :global(p) {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+  }
+</style>

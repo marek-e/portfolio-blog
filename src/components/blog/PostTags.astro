@@ -1,24 +1,41 @@
 ---
-import { Badge } from '@/components/ui/badge';
-import { getTagColor } from '@/lib/blog';
-import { cn } from '@/lib/utils';
+import { getLangFromUrl, getTranslatedPath } from '@/i18n';
+import { tagKey, tagLabel, type categories } from '@/lib/blog-design';
+import TopicTape from './TopicTape.astro';
 
 interface Props {
   tags: string[];
-  class?: string;
+  topic?: keyof typeof categories;
+  filter?: boolean;
 }
-
-const { tags, class: className } = Astro.props;
+const { tags, topic, filter = false } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const blog = getTranslatedPath(lang)('/blog');
 ---
 
 {
-  tags.length > 0 && (
-    <ul class={cn('flex flex-wrap gap-1.5', className)}>
+  (topic || tags.length > 0) && (
+    <ul class="post-labels flex flex-wrap items-center gap-2">
+      {topic && (
+        <li>
+          <a
+            class="topic inline-flex min-h-9 items-center"
+            data-category={filter ? topic : undefined}
+            href={`${blog}?category=${topic}#browse`}
+          >
+            <TopicTape topic={topic} />
+          </a>
+        </li>
+      )}
       {tags.map((tag) => (
         <li>
-          <Badge variant={getTagColor(tag)} className="font-sans text-xs">
-            {tag}
-          </Badge>
+          <a
+            class="journal-tag"
+            data-tag={filter ? tagKey(tag) : undefined}
+            href={`${blog}?tag=${encodeURIComponent(tagKey(tag))}#browse`}
+          >
+            {tagLabel(tag, lang)}
+          </a>
         </li>
       ))}
     </ul>

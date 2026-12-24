@@ -1,0 +1,22 @@
+---
+import { getLangFromUrl, getTranslations } from '@/i18n';
+import { Badge } from '@/components/ui/badge';
+import { tagVariants } from '@/lib/blog-design';
+import JournalIcon from './JournalIcon.astro';
+
+interface Props {
+  topic: keyof typeof tagVariants;
+}
+const { topic } = Astro.props;
+const { categories } = getTranslations(getLangFromUrl(Astro.url)).blog;
+---
+
+<Badge
+  variant={tagVariants[topic]}
+  className="journal-tape h-7 gap-1.5 rounded-none border-0 px-2 text-sm font-semibold tracking-normal"
+>
+  <span class="topic-symbol">
+    <JournalIcon name={topic} small class="size-[18px]" />
+  </span>
+  <span class="text-[var(--ink)]">{categories[topic]}</span>
+</Badge>

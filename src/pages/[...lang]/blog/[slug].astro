@@ -2,17 +2,17 @@
 import Layout from '@/layouts/Layout.astro';
 import Navbar from '@/components/layout/Navbar.astro';
 import Footer from '@/components/layout/Footer.astro';
+import PostOffice from '@/components/blog/PostOffice.astro';
+import SectionHeading from '@/components/shared/SectionHeading.astro';
+import { Doodle } from '@/components/shared/HandDrawn';
+import { illustrationFor, mainTopic, tagKey } from '@/lib/blog-design';
 import PostMeta from '@/components/blog/PostMeta.astro';
 import PostTags from '@/components/blog/PostTags.astro';
-import { Doodle } from '@/components/shared/HandDrawn';
-import {
-  Breadcrumb,
-  BreadcrumbList,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb';
+import TopicTape from '@/components/blog/TopicTape.astro';
+import ReadingCompanion from '@/components/blog/ReadingCompanion.astro';
+import Postcard from '@/components/blog/Postcard.astro';
+import PostTitle from '@/components/blog/PostTitle.astro';
+import '@/styles/journal.css';
 import { render } from 'astro:content';
 import { getTranslations, defaultLang } from '@/i18n';
 import { getTranslatedPath } from '@/i18n/config';
@@ -20,11 +20,18 @@ import { mdxComponents } from '@/components/mdx';
 import Toggle from '@/components/mdx/Toggle.astro';
 import CodeToggle from '@/components/mdx/CodeToggle.astro';
 import { formatDate, estimateReadingTime } from '@/lib/blog';
+import { Button, Link } from '@/components/ui/button';
 import { Icon } from '@/components/shared/Icon';
-import { ArrowLeft02Icon, HomeIcon, Link02Icon, RssIcon } from '@hugeicons/core-free-icons';
-import { Link } from '@/components/ui/button';
-import { PostActionsMenu } from '@/components/blog/PostActionsMenu';
-import { getBlogPostRoutes, type BlogPost } from '@/lib/blog-routes';
+import {
+  ArrowLeft02Icon,
+  ArrowUp02Icon,
+  Copy01Icon,
+  Linkedin01Icon,
+  Mail01Icon,
+  NewTwitterIcon,
+  RssIcon,
+} from '@hugeicons/core-free-icons';
+import { getBlogPostRoutes, getListedPosts, type BlogPost } from '@/lib/blog-routes';
 
 export async function getStaticPaths() {
   return getBlogPostRoutes();
@@ -40,10 +47,47 @@ const lang = Astro.params.lang ?? defaultLang;
 const t = getTranslations(lang);
 const translatePath = getTranslatedPath(lang);
 
-const { Content } = await render(post);
-
+const { Content, headings } = await render(post);
+const sections = [
+  { text: t.blog.introduction, slug: 'introduction' },
+  ...headings.filter((heading) => heading.depth === 2),
+];
+const listed = await getListedPosts(lang);
+const topic = mainTopic(post.data.tags);
+const tags = new Set(post.data.tags.map(tagKey));
+const related = listed
+  .filter((item) => item.id !== post.id)
+  .map((item) => ({ item, score: item.data.tags.filter((tag) => tags.has(tagKey(tag))).length }))
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2);
 const readingTime = estimateReadingTime(post.body ?? '');
-const slug = post.id.split('/').pop();
+const slug = post.id.split('/')[1];
+const toolClasses =
+  'min-h-11 w-full gap-1.5 px-2.5 text-[13px] leading-tight whitespace-normal max-[900px]:px-1.5 max-[380px]:text-xs min-[901px]:justify-start min-[901px]:text-left';
+const copyClasses = `${toolClasses} border-[var(--rule)] text-ink hover:text-ink`;
+const articleUrl = new URL(Astro.url.pathname, Astro.site).href;
+const shareUrl = encodeURIComponent(articleUrl);
+const shareTitle = encodeURIComponent(post.data.title);
+const shareLinks = [
+  {
+    icon: NewTwitterIcon,
+    colors: '[--wash:#171414] [--ink:white] dark:[--wash:white] dark:[--ink:#171414]',
+    label: t.blog.shareX,
+    href: `https://twitter.com/intent/tweet?text=${shareTitle}&url=${shareUrl}`,
+  },
+  {
+    icon: Linkedin01Icon,
+    colors: '[--wash:#0a66c2] [--ink:white]',
+    label: t.blog.shareLinkedIn,
+    href: `https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`,
+  },
+  {
+    icon: Mail01Icon,
+    colors: '[--wash:var(--mdx-ink)] [--ink:var(--paper)]',
+    label: t.blog.shareEmail,
+    href: `mailto:?subject=${shareTitle}&body=${shareUrl}`,
+  },
+];
 const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
 ---
 
@@ -68,128 +112,294 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
       },
       datePublished: post.data.publishDate.toISOString(),
       dateModified: (post.data.updatedDate || post.data.publishDate).toISOString(),
-      url: Astro.url.href,
+      url: articleUrl,
       inLanguage: lang,
       keywords: post.data.tags.join(', '),
       timeRequired: `PT${readingTime}M`,
     })}
   />
   <Navbar />
-  <main class="mx-auto w-full max-w-6xl px-4 pt-32 pb-24 md:pt-40 md:pb-32">
-    <div class="mx-auto max-w-3xl">
-      <div class="flex items-center justify-between gap-4">
-        <Breadcrumb className="min-w-0">
-          <BreadcrumbList className="flex-nowrap">
-            <BreadcrumbItem>
-              <BreadcrumbLink href={translatePath('/')} aria-label="Home">
-                <Icon
-                  icon={HomeIcon}
-                  strokeWidth={2}
-                  className="motion-safe:hover:animate-wiggle size-4 transition-transform duration-300 ease-in-out"
-                />
-              </BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href={translatePath('/blog')}>{t.blog.title}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem className="min-w-0">
-              <BreadcrumbPage className="block truncate">{post.data.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-        {
-          post.data.copyMarkdown ? (
-            <PostActionsMenu
-              copyUrl={translatePath(`/blog/${slug}.md`)}
-              rssUrl={rssUrl}
-              triggerLabel={t.aria.postActions}
-              copyLabel={t.blog.copyMarkdown}
-              copiedLabel={t.blog.copied}
-              rssLabel={t.aria.subscribeRss}
-              client:load
-            />
-          ) : (
-            <a
-              href={rssUrl}
-              aria-label={t.aria.subscribeRss}
-              class="group border-border text-muted-foreground hover:text-primary inline-flex shrink-0 items-center gap-2 rounded-md border px-3 py-1.5 font-sans text-xs transition-colors hover:border-current"
+  <main class="journal">
+    <article>
+      <header id="article-top" class="masthead" data-cover={illustrationFor(slug).cover}>
+        <div class="opening">
+          <div>
+            <Link
+              className="back -ml-3 h-11 gap-2 px-3 font-semibold"
+              variant="ghost"
+              href={translatePath('/blog')}
             >
-              <Icon
-                icon={RssIcon}
-                strokeWidth={2}
-                className="motion-safe:group-hover:animate-wiggle size-4 transition-transform duration-300"
-              />
-              RSS
-            </a>
-          )
-        }
-      </div>
-
-      <article class="mt-14 md:mt-20">
-        <header class="flex flex-col gap-6">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <PostMeta
-              date={post.data.publishDate}
-              lang={lang}
-              readingTime={readingTime}
-              minRead={t.blog.minRead}
-            />
+              <Icon icon={ArrowLeft02Icon} className="size-5" />{t.blog.backToBlog}
+            </Link>
+            <h1 class="font-display-soft"><PostTitle title={post.data.title} slug={slug} /></h1>
+            <div class="byline">
+              <a class="author" href={translatePath('/') + '#about'} rel="author">
+                <span class="portrait" aria-hidden="true"></span>
+                Marek Elmayan
+                <Doodle name="signature" className="text-marker h-6 w-16" strokeWidth={1.65} />
+                <Doodle name="sparkle" className="text-marker size-[15px]" strokeWidth={1.5} />
+              </a>
+              <PostMeta date={post.data.publishDate} readingTime={readingTime} />
+              {
+                post.data.updatedDate && (
+                  <p class="text-sm">
+                    {t.blog.updatedOn}{' '}
+                    <time datetime={post.data.updatedDate.toISOString()}>
+                      {formatDate(post.data.updatedDate, lang)}
+                    </time>
+                  </p>
+                )
+              }
+            </div>
+            <PostTags tags={post.data.tags} />
+          </div>
+          <div class="illustration">
             {
-              post.data.updatedDate && (
-                <p class="text-muted-foreground font-sans text-xs tracking-wide">
-                  <span aria-hidden="true" class="text-foreground/25 mr-3">
-                    /
-                  </span>
-                  {t.blog.updatedOn}{' '}
-                  <time datetime={post.data.updatedDate.toISOString()}>
-                    {formatDate(post.data.updatedDate, lang)}
-                  </time>
-                </p>
+              topic && (
+                <a class="subject" href={`${translatePath('/blog')}?category=${topic}#browse`}>
+                  <TopicTape topic={topic} />
+                  <Doodle
+                    name="categoryArrow"
+                    strokeWidth={1.8}
+                    className="text-marker h-8 w-14"
+                    draw
+                  />
+                </a>
               )
             }
+            <Postcard slug={slug} date={post.data.publishDate} variant="article" />
           </div>
-
-          <h1
-            class="group font-display-soft text-foreground text-4xl leading-[1.05] font-semibold tracking-tight text-balance md:text-6xl"
-          >
-            <a href={translatePath(`/blog/${slug}`)} class="hover:text-primary transition-colors">
-              {post.data.title}
-            </a>
-            <span
-              class="text-primary/70 ml-2 inline-flex items-center align-middle opacity-0 transition-opacity group-hover:opacity-100"
-            >
-              <Icon icon={Link02Icon} strokeWidth={2} className="size-6" />
-            </span>
-          </h1>
-
-          <p class="text-muted-foreground text-xl leading-relaxed text-pretty">
-            {post.data.description}
-          </p>
-
-          <PostTags tags={post.data.tags} />
-        </header>
-
-        <Doodle name="squiggle" strokeWidth={2.5} className="text-marker my-12 h-4 w-20 md:my-16" />
-
-        <div class="prose prose-neutral dark:prose-invert md:prose-lg max-w-none">
-          <Content components={{ ...mdxComponents, Toggle, CodeToggle }} />
         </div>
-      </article>
-
-      <div class="border-border mt-16 border-t pt-10 md:mt-24">
-        <Link href={translatePath('/blog')} variant="ghost" size="lg">
-          <Icon icon={ArrowLeft02Icon} strokeWidth={2} className="size-4" />
-          {t.blog.backToBlog}
-        </Link>
+      </header>
+      <div class="reading">
+        <aside>
+          <div class="contents-heading">
+            <h2>{t.blog.contents}</h2>
+            <span class="font-mono" aria-hidden="true">0%</span>
+          </div>
+          <div
+            class="reading-progress"
+            role="progressbar"
+            aria-label={t.blog.readingProgress}
+            aria-valuenow="0"
+          >
+            <div class="progress"></div>
+          </div>
+          {
+            sections.length > 1 && (
+              <nav aria-label={t.blog.contents} class="outline-nav">
+                <Button
+                  variant="ghost"
+                  className="chapter-toggle h-11 w-full justify-between px-3 font-semibold"
+                  aria-controls="chapters"
+                  aria-expanded={false}
+                >
+                  {t.blog.contents}
+                  <span aria-hidden="true" />
+                </Button>
+                <div class="chapter-panel">
+                  <div id="chapters" class="chapters">
+                    {sections.map(({ text, slug }, index) => (
+                      <a
+                        href={`#${slug}`}
+                        title={text}
+                        aria-current={index === 0 ? 'location' : undefined}
+                      >
+                        <span class="chapter-number font-mono" aria-hidden="true">
+                          {String(index + 1).padStart(2, '0')}
+                          <Doodle name="chapterCircle" strokeWidth={1.85} />
+                        </span>
+                        <span>{post.data.tocLabels?.[slug] ?? text}</span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </nav>
+            )
+          }
+        </aside>
+        <div class="tools">
+          <ReadingCompanion />
+          <Button
+            variant="soft-pastel"
+            className={`${toolClasses} [--soft-fill:var(--mdx-accent)] [--soft-ink:var(--mdx-ink)]`}
+            id="text-size"
+            aria-pressed={false}
+          >
+            <span aria-hidden="true" class="font-display type-sample">Aa</span>{t.blog.textSize}
+          </Button>
+          <Link
+            variant="ghost"
+            className={`${toolClasses} border-[var(--rule)]`}
+            href={rssUrl}
+            aria-label={t.aria.subscribeRss}
+          >
+            <Icon icon={RssIcon} className="size-4" /><span>RSS</span>
+          </Link>
+          <section class="share" aria-labelledby="share-title">
+            <h2 id="share-title" class="note">{t.blog.share}</h2>
+            <div class="share-links">
+              {
+                shareLinks.map(({ icon, label, href, colors }) => (
+                  <Link
+                    variant="ghost"
+                    size="icon"
+                    className={`size-11 border-[var(--rule)] hover:border-transparent focus-visible:border-transparent active:border-transparent ${colors}`}
+                    href={href}
+                    aria-label={label}
+                    title={label}
+                    {...(href.startsWith('https:') && {
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                    })}
+                  >
+                    <Icon icon={icon} className="size-[19px]" aria-hidden="true" />
+                  </Link>
+                ))
+              }
+            </div>
+            <Button
+              variant="ghost"
+              className={copyClasses}
+              id="copy-link"
+              data-copy-action
+              data-copied={t.blog.copied}
+              data-failed={t.blog.copyFailed}
+            >
+              <Icon icon={Copy01Icon} className="size-4" /><span aria-live="polite"
+                >{t.blog.copyLink}</span
+              >
+            </Button>
+            {
+              post.data.copyMarkdown && (
+                <>
+                  <Button
+                    variant="ghost"
+                    className={copyClasses}
+                    id="copy-markdown"
+                    data-copy-action
+                    data-url={translatePath(`/blog/${slug}.md`)}
+                    data-copied={t.blog.copied}
+                    data-failed={t.blog.copyRetry}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      class="size-[18px]"
+                      viewBox="0 0 28 22"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linejoin="round"
+                      stroke-linecap="round"
+                    >
+                      <rect x="1.5" y="2.5" rx="3" width="25" height="17" />
+                      <path d="M6 15V7l4 4.5L14 7v8m6-8v8m-3-3 3 3 3-3" />
+                    </svg>
+                    <span class="full-label">{t.blog.copyMarkdown}</span>
+                    <span class="short-label">{t.blog.copyMarkdownShort}</span>
+                    <span aria-live="polite" />
+                  </Button>
+                  <dialog
+                    id="markdown-dialog"
+                    aria-label={t.blog.copyMarkdown}
+                    class="bg-paper text-ink m-auto w-[min(90%,42rem)] rounded-2xl p-5 backdrop:bg-black/50"
+                  >
+                    <form method="dialog">
+                      <label class="font-semibold" for="markdown-text">
+                        {t.blog.copyMarkdown}
+                      </label>
+                      <textarea
+                        id="markdown-text"
+                        readonly
+                        class="my-4 block h-[48dvh] w-full rounded-lg border p-3 font-mono text-sm"
+                      />
+                      <Button type="submit">{t.blog.close}</Button>
+                    </form>
+                  </dialog>
+                </>
+              )
+            }
+          </section>
+        </div>
+        <div class="min-w-0 md:col-start-2 md:row-start-1">
+          <div
+            id="introduction"
+            class="prose prose-neutral dark:prose-invert md:prose-lg max-w-none"
+          >
+            <Content components={{ ...mdxComponents, Toggle, CodeToggle }} />
+          </div>
+          <div class="sign-off">
+            <Doodle name="squiggle" className="text-marker w-20" strokeWidth={2} />
+            <i aria-hidden="true" class="stationery"></i>
+            <ReadingCompanion />
+            <Doodle name="squiggle" className="text-marker w-20" strokeWidth={2} />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              className="back -ml-3 h-11 gap-2 px-3 font-semibold"
+              variant="ghost"
+              href={translatePath('/blog')}
+            >
+              <Icon icon={ArrowLeft02Icon} className="size-5" />{t.blog.backToBlog}
+            </Link>
+            <Link variant="ghost" className="h-11 gap-2 px-3 font-semibold" href="#article-top">
+              {t.blog.toTop}<Icon icon={ArrowUp02Icon} className="size-5" />
+            </Link>
+          </div>
+        </div>
       </div>
-    </div>
+      <PostOffice />
+      {
+        related.length > 0 && (
+          <section class="continue" aria-labelledby="more">
+            <SectionHeading title={t.blog.continueReading} class="section-title" id="more" />
+            <div class="more-posts">
+              {related.map(({ item }) => (
+                <a class="next" href={translatePath(`/blog/${item.id.split('/').pop()}`)}>
+                  <Postcard
+                    slug={item.id.split('/')[1]}
+                    date={item.data.publishDate}
+                    variant="thumbnail"
+                  />
+                  <div>
+                    <strong class="font-display-soft">{item.data.title}</strong>
+                    <PostMeta
+                      date={item.data.publishDate}
+                      readingTime={estimateReadingTime(item.body ?? '')}
+                    />
+                  </div>
+                  <Doodle
+                    name="arrow"
+                    className="text-marker h-6 w-9 -rotate-[24deg]"
+                    strokeWidth={2}
+                  />
+                </a>
+              ))}
+            </div>
+            <Link
+              variant="link"
+              className="archive-link mt-8 h-11 gap-2 -ml-3 px-3"
+              href={translatePath('/blog') + '#browse'}
+            >
+              <span class="hand-underline-hover">{t.blog.toArchive}</span>
+              <Doodle
+                name="arrow"
+                className="text-marker size-8 h-5 -rotate-[24deg]"
+                strokeWidth={2}
+              />
+            </Link>
+          </section>
+        )
+      }
+    </article>
   </main>
+
   <Footer />
 </Layout>
 
 <script>
+  import { initReader } from '@/components/blog/reader';
+  document.addEventListener('astro:page-load', initReader);
   import { initCopyButtons } from '@/lib/copy-buttons';
   import { initMermaidDiagrams, setupMermaidThemeObserver } from '@/lib/mermaid-diagrams';
 
@@ -202,3 +412,622 @@ const rssUrl = lang === 'fr' ? '/rss.xml' : '/en/rss.xml';
     initMermaidDiagrams();
   });
 </script>
+
+<style>
+  .masthead[data-cover='0'] {
+    --light: #ffc573;
+    --night: #b34d33;
+  }
+  .masthead[data-cover='1'] {
+    --light: #b7adff;
+    --night: #5846e4;
+  }
+  .masthead[data-cover='2'],
+  .masthead[data-cover='5'] {
+    --light: #8bdfeb;
+    --night: #007da8;
+  }
+  .masthead[data-cover='3'] {
+    --light: #ff9eae;
+    --night: #b93d92;
+  }
+  .masthead[data-cover='4'] {
+    --light: #cece91;
+    --night: #296647;
+  }
+  .masthead:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 70% 40%, var(--light), transparent 65%);
+    opacity: 0.52;
+  }
+  :global(.dark) .masthead:before {
+    background: radial-gradient(ellipse at 70% 40%, var(--night), transparent 65%);
+    opacity: 0.42;
+  }
+  .opening,
+  .illustration {
+    position: relative;
+  }
+  .subject {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    position: absolute;
+    bottom: 109%;
+    left: 0;
+    transform: rotate(-2deg);
+  }
+  .masthead {
+    position: relative;
+    background:
+      linear-gradient(180deg, var(--paper), transparent 25%, var(--paper) min(90%, 460px)),
+      var(--landscape) center top/max(100%, 3840px) auto no-repeat;
+  }
+  .opening,
+  .reading {
+    width: min(82%, 1170px);
+    margin: auto;
+    display: grid;
+    align-items: center;
+  }
+  .opening {
+    padding: 154px 0 58px;
+    grid-template-columns: 1.28fr 1fr;
+    gap: 7%;
+  }
+  .next:is(:hover, :focus-visible) strong {
+    text-decoration: underline 2px var(--marker);
+    text-underline-offset: 0.13em;
+  }
+  .byline {
+    position: relative;
+    container-type: inline-size;
+    padding-left: 68px;
+    margin: 27px 0 20px;
+    color: var(--muted-ink);
+  }
+  .author {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    margin-bottom: 5px;
+    color: var(--ink);
+    font:
+      600 1.75rem/1.1 'Caveat',
+      cursive;
+  }
+  .author :global(svg:first-of-type) {
+    margin: 0 -6px 0 5px;
+  }
+  .portrait {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 51px;
+    aspect-ratio: 1;
+    border-radius: 48% 52% 54% 46% / 54% 47% 53% 46%;
+    background:
+      url('/images/portrait-pearl-v3-card.webp') center top / 169% auto no-repeat,
+      linear-gradient(125deg, color-mix(in srgb, var(--marker) 32%, var(--paper)), var(--wash));
+  }
+  .portrait::after {
+    content: '';
+    position: absolute;
+    inset: -3px -3px -2px -2px;
+    border: 1.5px solid color-mix(in srgb, var(--marker) 46%, transparent);
+    border-radius: 55% 45% 52% 48% / 60% 48% 52% 40%;
+    rotate: 11deg;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .author :global(svg:last-child) {
+      transition:
+        rotate var(--motion-expressive) var(--ease-out),
+        scale var(--motion-quick) var(--ease-out);
+    }
+    .author:hover :global(svg:last-child) {
+      rotate: 90deg;
+      scale: 1.16;
+    }
+  }
+  h1 {
+    font-size: clamp(38px, 4vw, 70px);
+    font-weight: 510;
+    line-height: 1.075;
+    letter-spacing: -0.043em;
+    margin: 12px 0 25px;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .reading {
+    width: min(92%, 1230px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(58%, 680px)) minmax(0, 1fr);
+    align-items: start;
+    gap: 3%;
+    padding: 24px 0 80px;
+  }
+  .prose {
+    --tw-prose-body: var(--ink);
+    --tw-prose-headings: var(--ink);
+    overflow-wrap: anywhere;
+    line-height: 1.85;
+  }
+  .prose.large {
+    font-size: 1.32rem;
+  }
+  .prose :global(td) {
+    overflow-wrap: break-word;
+  }
+  .prose :global(:is(th, td)) {
+    padding-inline: clamp(0.25rem, 10vw - 1.75rem, 1rem);
+  }
+  .prose :global(th) {
+    white-space: normal;
+    text-wrap: balance;
+    overflow-wrap: normal;
+  }
+  .prose :global(table code:not(pre code)) {
+    overflow-wrap: anywhere;
+  }
+  .prose :global(:is(h2, h3, h4).group) {
+    cursor: auto;
+  }
+  .prose :global(:is(h2, h3, h4).group > a:not(:hover, :focus-visible) > .opacity-0) {
+    opacity: 0;
+  }
+  .prose :global(h2) {
+    scroll-margin-top: 0;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+  }
+  .chapter-toggle {
+    display: none;
+  }
+  aside,
+  .tools {
+    position: sticky;
+    top: 110px;
+  }
+  .contents-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .contents-heading h2 {
+    font-size: 1.625rem;
+    font-weight: 520;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+  .contents-heading span {
+    color: var(--mdx-ink);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .reading-progress {
+    height: 8px;
+    margin-bottom: 18px;
+    background: var(--rule);
+    mask: repeating-linear-gradient(90deg, black 0 2px, transparent 2px 6px);
+  }
+  .progress {
+    height: 100%;
+    background: var(--marker);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .chapters {
+    position: relative;
+    max-height: max(8rem, calc(100dvh - 205px));
+    overflow: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+    overscroll-behavior: contain;
+  }
+  .chapters a {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 9px 5px 9px 8px;
+    border-radius: 8px;
+    color: var(--muted-ink);
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    outline-offset: -2px;
+  }
+  .chapter-number {
+    position: relative;
+    text-align: center;
+    font-size: 0.725rem;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .chapter-number :global(svg) {
+    display: none;
+    position: absolute;
+    inset: -0.3125rem -0.4375rem;
+    width: 2.125rem;
+    height: 1.5625rem;
+    color: var(--marker);
+  }
+  .chapters [aria-current] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .chapters [aria-current] .chapter-number {
+    color: var(--mdx-ink);
+  }
+  .chapters [aria-current] :global(svg) {
+    display: block;
+  }
+  .chapters a:is(:hover, :focus-visible) {
+    color: var(--ink);
+    background-color: var(--wash);
+  }
+  @keyframes circle-chapter {
+    from {
+      stroke-dashoffset: 110;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .reading:not([data-instant]) .chapters [aria-current] :global(path) {
+      stroke-dasharray: 110;
+      animation: circle-chapter var(--motion-standard) var(--ease-out);
+    }
+  }
+  .tools,
+  .share {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .tools {
+    grid-column: 3;
+    width: min(100%, 188px);
+    justify-self: center;
+  }
+  .share h2 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-top: 12px;
+  }
+  .share h2::before,
+  .share h2::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid var(--rule);
+  }
+  .share-links {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+  .tools :global(.companion) {
+    align-self: center;
+  }
+  .tools :global([data-copy-action]) {
+    background: color-mix(in srgb, var(--paper) 60%, var(--card));
+  }
+  .tools :global([data-copy-action]:is(:hover, :focus-visible, [data-done])) {
+    background: var(--wash);
+    border-color: color-mix(in srgb, var(--marker) 40%, var(--rule));
+  }
+  #copy-markdown {
+    container-type: inline-size;
+  }
+  #copy-markdown .short-label,
+  #copy-markdown:has([aria-live]:not(:empty)) :is(.full-label, .short-label) {
+    display: none;
+  }
+  #copy-markdown :global([aria-live]:empty) {
+    position: absolute;
+  }
+  #text-size[aria-pressed='true'] .type-sample {
+    transform: scale(1.25);
+  }
+  .tools > :global(a) {
+    border-style: dashed;
+  }
+  .sign-off {
+    margin: 44px auto 28px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+  .sign-off i {
+    width: 70px;
+    background-position: right bottom;
+    transform: rotate(-8deg);
+  }
+  .continue {
+    width: min(88%, 1170px);
+    margin: 0 auto;
+    padding-bottom: 90px;
+  }
+  .more-posts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4%;
+  }
+  @media (max-width: 980px) {
+    .more-posts {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1100px) {
+    .subject {
+      bottom: 110%;
+    }
+  }
+
+  .next {
+    display: grid;
+    grid-template-columns: 25% 1fr auto;
+    align-items: center;
+    gap: 22px;
+    border-top: 1px solid var(--rule);
+    margin-top: 30px;
+    padding-top: 24px;
+  }
+  .next strong {
+    margin-bottom: 10px;
+    display: block;
+    font-weight: 510;
+    font-size: clamp(20px, 1.65vw, 26px);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #text-size:not(:focus-visible) .type-sample,
+    .next :global(svg),
+    .back :global(svg) {
+      transition: transform var(--motion-quick) var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .next:hover > :global(svg) {
+        transform: translateX(5px);
+      }
+      .back:hover :global(svg) {
+        transform: translateX(-4px);
+      }
+    }
+  }
+  @media (min-width: 901px) and (max-height: 620px) {
+    .tools :global(.companion) {
+      display: none;
+    }
+  }
+  @media (min-width: 901px) and (max-height: 440px) {
+    .tools {
+      max-height: calc(100dvh - 124px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      padding: 6px;
+    }
+  }
+  @media (max-width: 1300px) {
+    .opening {
+      width: 86%;
+      gap: 5%;
+    }
+  }
+  @media (max-width: 1080px) {
+    .reading {
+      grid-template-columns: minmax(0, 680px) 168px;
+      justify-content: center;
+      gap: 3%;
+    }
+    .reading > div:last-child {
+      grid-column: 1;
+    }
+    aside {
+      position: static;
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .reading > div:last-child {
+      grid-row: 2;
+    }
+    .tools {
+      grid-row: 1/3;
+      align-self: start;
+    }
+    .outline-nav {
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .reading-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      height: 6px;
+      margin: 0;
+      mask: none;
+      background: none;
+      z-index: 51;
+      pointer-events: none;
+    }
+    .progress {
+      clip-path: polygon(0 21%, 26% 12%, 83% 0, 100% 18%, 99% 85%, 78% 72%, 24% 93%, 0 98%);
+    }
+    .contents-heading {
+      display: none;
+    }
+    .chapters a {
+      min-height: 44px;
+      padding-block: 12px;
+    }
+    .chapter-toggle {
+      display: flex;
+    }
+    .chapter-toggle span::before {
+      content: '+';
+      font-size: 1.35rem;
+    }
+    .chapter-toggle[aria-expanded='true'] span::before {
+      content: '−';
+    }
+    .chapter-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+    }
+    .chapter-toggle[aria-expanded='true'] + .chapter-panel {
+      grid-template-rows: 1fr;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .chapter-toggle:not([data-instant]) + .chapter-panel {
+        transition: grid-template-rows var(--motion-quick) var(--ease-out);
+      }
+      .chapter-toggle[aria-expanded='true']:not([data-instant]) + .chapter-panel {
+        transition-duration: var(--motion-standard);
+      }
+    }
+    .chapters {
+      min-height: 0;
+      max-height: 50dvh;
+    }
+    .tools {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 900px) {
+    .reading {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      max-width: 680px;
+      width: 89%;
+      padding-top: 0;
+    }
+    .reading .tools {
+      order: -1;
+      position: static;
+      align-self: center;
+      display: grid;
+      width: 100%;
+      max-width: 440px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .share {
+      grid-column: 1/-1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+    }
+    .share h2 {
+      margin: 0;
+    }
+    .share-links {
+      gap: 3px;
+    }
+    .share:not(:has(#copy-markdown)) :global(#copy-link) {
+      grid-column: 1/-1;
+    }
+    .sign-off i {
+      display: none;
+    }
+    .opening {
+      padding-bottom: 30px;
+    }
+  }
+  @container (max-width: 149px) {
+    #copy-markdown .full-label {
+      display: none;
+    }
+    #copy-markdown .short-label {
+      display: inline;
+    }
+  }
+  @container (max-width: 320px) {
+    .byline :global(p) {
+      font-size: 0.78rem;
+      column-gap: 10px;
+    }
+    .author {
+      font-size: 1.56rem;
+    }
+    .author :global(svg:first-of-type) {
+      width: 46px;
+    }
+  }
+  @container (max-width: 260px) {
+    .byline :global(p) {
+      font-size: 0.75rem;
+      column-gap: 7px;
+    }
+    .byline :global(p > *) {
+      gap: 3px;
+    }
+    .author {
+      font-size: 1.375rem;
+    }
+  }
+  @media (max-width: 767px) {
+    .masthead {
+      background-size:
+        100% 100%,
+        auto 280%;
+      background-image:
+        linear-gradient(180deg, var(--paper), transparent 21%, var(--paper) 69%), var(--landscape);
+    }
+    .opening {
+      width: 89%;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 72px;
+      padding: 74px 0 26px;
+    }
+    .byline {
+      padding-left: 60px;
+      margin: 21px 0 17px;
+    }
+    .portrait {
+      width: 44px;
+      top: 3px;
+    }
+    .subject {
+      bottom: 111%;
+    }
+    .illustration {
+      align-self: center;
+      width: 78%;
+    }
+    h1 {
+      font-size: clamp(32px, 8.2vw, 46px);
+      margin: 8px 0 19px;
+    }
+    .prose.large {
+      font-size: 1.17rem;
+    }
+    .next {
+      grid-template-columns: 22% minmax(0, 1fr) auto;
+      overflow-wrap: anywhere;
+      gap: 12px;
+    }
+  }
+  @media (max-width: 365px) {
+    .byline {
+      padding-left: 53px;
+    }
+    .portrait {
+      width: 39px;
+      top: 1px;
+    }
+  }
+</style>

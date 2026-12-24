@@ -32,7 +32,7 @@ export function LanguageSwitcher({
           className={
             variant === 'plain'
               ? cn(
-                  'hover:bg-foreground/5 inline-flex size-11 items-center justify-center rounded-full text-sm transition-colors',
+                  'btn-ghost hover:bg-foreground/5 inline-flex size-11 items-center justify-center rounded-full text-sm transition-colors',
                   lang === currentLang
                     ? 'text-foreground font-semibold'
                     : 'text-foreground/60 font-normal'

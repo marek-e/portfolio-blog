@@ -56,6 +56,7 @@
 }
 
 .button-3d-secondary {
+  --secondary-fade: 110ms;
   --depth-tint: oklch(from var(--pastel-sky) 0.72 0.035 calc(h + 15));
   --depth-core: color-mix(in oklab, var(--depth-tint) 28%, var(--card));
   --depth-rim: color-mix(in oklab, var(--depth-tint) 38%, var(--card));
@@ -70,7 +71,24 @@
   opacity: 0.72;
 }
 
+.button-3d-secondary > .button-3d-brightness,
+.button-3d-secondary > .glass-material,
+.button-3d-secondary .glass-reflections,
+.button-3d-secondary > .liquid-glass-material::after,
+.button-3d-secondary.project-carousel-arrow::before {
+  transition-duration: var(--secondary-fade);
+}
+
 @media (hover: hover) and (pointer: fine) {
+  .button-3d-secondary:not(
+      :disabled,
+      [data-disabled],
+      [aria-disabled='true'],
+      :focus-visible
+    ):hover {
+    --secondary-fade: 90ms;
+  }
+
   .button-3d:not(:disabled):not([data-disabled]):hover > .glass-material {
     opacity: 1;
   }

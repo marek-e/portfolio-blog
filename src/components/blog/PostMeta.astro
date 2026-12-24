@@ -1,28 +1,26 @@
 ---
 import { formatDate } from '@/lib/blog';
-import type { Lang } from '@/i18n/config';
-import { cn } from '@/lib/utils';
-
+import { getLangFromUrl, getTranslations } from '@/i18n';
+import JournalIcon from './JournalIcon.astro';
 interface Props {
   date: Date;
-  lang: Lang;
   readingTime: number;
-  minRead: string;
   stacked?: boolean;
-  class?: string;
 }
-
-const { date, lang, readingTime, minRead, stacked = false, class: className } = Astro.props;
+const { date, readingTime, stacked } = Astro.props;
+const lang = getLangFromUrl(Astro.url);
 ---
 
 <p
-  class={cn(
-    'text-muted-foreground flex font-sans text-xs tracking-wide',
-    stacked ? 'flex-row gap-3 md:flex-col md:gap-1.5' : 'flex-wrap items-center gap-3',
-    className
-  )}
+  class:list={['flex flex-wrap gap-x-4 gap-y-1 text-sm', stacked ? 'md:flex-col' : 'items-center']}
 >
-  <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
-  <span aria-hidden="true" class={cn('text-foreground/25', stacked && 'md:hidden')}>/</span>
-  <span>{readingTime} {minRead}</span>
+  <time class="inline-flex items-center gap-1.5" datetime={date.toISOString()}>
+    <JournalIcon name="calendar" small class="size-4" />
+    {formatDate(date, lang)}
+  </time>
+  <span class="inline-flex items-center gap-1.5"
+    ><JournalIcon name="clock" small class="size-4" />{
+      `${readingTime} ${getTranslations(lang).blog.minRead}`
+    }</span
+  >
 </p>

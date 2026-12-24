@@ -512,10 +512,10 @@ export function KvAddingMachine({ lang = 'en' }: { lang?: Lang }) {
         <span ref={status} className="kvam-sr" role="status" aria-live="polite" />
       </div>
       <div className="kvam-controls">
-        <button type="button" className="kvam-button" onClick={change}>
+        <button type="button" className="btn-ghost kvam-button" onClick={change}>
           {t.change}
         </button>
-        <button type="button" className="kvam-button" onClick={replay}>
+        <button type="button" className="btn-ghost kvam-button" onClick={replay}>
           {t.replay}
         </button>
       </div>

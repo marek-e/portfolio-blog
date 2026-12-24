@@ -121,8 +121,8 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
     []
   );
 
-  function toView(target: number) {
-    setAnimate(!reduced);
+  function toView(target: number, event: React.MouseEvent) {
+    setAnimate(!reduced && event.detail > 0);
     setAngle(target);
   }
 
@@ -148,7 +148,7 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
   const labelOpacity = Math.max(0, Math.min(1, (t - 0.18) / 0.35));
 
   const sceneTransition =
-    reduced || !animate ? 'none' : 'transform 0.6s cubic-bezier(0.22,0.61,0.36,1)';
+    reduced || !animate ? 'none' : 'transform var(--motion-entrance) var(--ease-out)';
 
   return (
     <div className="not-prose bg-card border-border my-8 overflow-hidden rounded-2xl border p-4 shadow-sm dark:shadow-[0_0_60px_-15px_rgba(217,70,239,0.25)]">
@@ -159,21 +159,21 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
         </span>
         <div className="flex gap-1.5">
           <button
-            onClick={() => toView(0)}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+            onClick={(event) => toView(0, event)}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-colors focus-visible:transition-none motion-reduce:transition-none ${
               angle < 5
                 ? 'bg-cyan-500 text-white dark:bg-cyan-400 dark:text-cyan-950'
-                : 'bg-muted text-muted-foreground hover:bg-accent'
+                : 'btn-ghost bg-muted text-muted-foreground'
             }`}
           >
             {t9n.victimView}
           </button>
           <button
-            onClick={() => toView(XRAY_ANGLE)}
-            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition ${
+            onClick={(event) => toView(XRAY_ANGLE, event)}
+            className={`cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-colors focus-visible:transition-none motion-reduce:transition-none ${
               angle > XRAY_ANGLE - 5
                 ? 'bg-fuchsia-500 text-white dark:bg-fuchsia-400 dark:text-fuchsia-950'
-                : 'bg-muted text-muted-foreground hover:bg-accent'
+                : 'btn-ghost bg-muted text-muted-foreground'
             }`}
           >
             {t9n.xrayView}
@@ -313,7 +313,7 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
                 transform: 'rotateX(90deg)',
                 opacity: firing ? 1 : 0.35 + labelOpacity * 0.4,
                 boxShadow: firing ? '0 0 16px rgba(252,211,77,0.9)' : 'none',
-                transition: 'opacity 0.2s, width 0.2s',
+                transition: reduced ? 'none' : 'opacity var(--motion-standard) var(--ease-out)',
               }}
             />
             {/* cursor */}
@@ -322,7 +322,9 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
               style={{
                 bottom: BTN_H / 2 - 9,
                 transform: `translateZ(70px) ${firing ? 'translateZ(-70px) scale(0.85)' : ''}`,
-                transition: reduced ? 'none' : 'transform 0.4s cubic-bezier(0.5,0,0.4,1)',
+                transition: reduced
+                  ? 'none'
+                  : 'transform var(--motion-expressive) var(--ease-in-out)',
                 filter: 'drop-shadow(0 2px 3px rgba(0,0,0,0.4))',
               }}
             >
@@ -336,7 +338,11 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
             stays clear for the fire-click button. */}
         <div
           className={`pointer-events-none absolute top-4 left-4 ${narrow ? 'max-w-[145px]' : 'max-w-[180px]'}`}
-          style={{ opacity: labelOpacity, transition: 'opacity 0.4s' }}
+          style={{
+            opacity: labelOpacity,
+            transition:
+              reduced || !animate ? 'none' : 'opacity var(--motion-standard) var(--ease-out)',
+          }}
         >
           <LayerTag color="fuchsia" title={t9n.iframeTag} sub={t9n.iframeSub} />
         </div>
@@ -344,7 +350,11 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
           className={`pointer-events-none absolute text-right ${
             narrow ? 'top-4 right-4 max-w-[140px]' : 'right-4 bottom-4 max-w-[180px]'
           }`}
-          style={{ opacity: labelOpacity, transition: 'opacity 0.4s' }}
+          style={{
+            opacity: labelOpacity,
+            transition:
+              reduced || !animate ? 'none' : 'opacity var(--motion-standard) var(--ease-out)',
+          }}
         >
           <LayerTag color="cyan" title={t9n.lureTag} sub={t9n.lureSub} alignRight />
         </div>
@@ -352,7 +362,7 @@ export function ClickjackingLayers({ lang = 'en' }: { lang?: Lang }) {
         {/* Fire-click control */}
         <button
           onClick={fireClick}
-          className="absolute bottom-3 left-1/2 -translate-x-1/2 cursor-pointer rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-1.5 text-[11px] font-black tracking-wide text-orange-950 uppercase shadow-[0_0_20px_-2px_rgba(251,146,60,0.6)] transition hover:brightness-110 active:scale-95"
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 cursor-pointer rounded-full bg-linear-to-r from-amber-400 to-orange-500 px-4 py-1.5 text-[11px] font-black tracking-wide text-orange-950 uppercase shadow-[0_0_20px_-2px_rgba(251,146,60,0.6)] transition-transform hover:brightness-110 motion-safe:active:not-focus-visible:scale-95 motion-reduce:transition-none"
         >
           {firing ? t9n.fired : t9n.fire}
         </button>
@@ -447,11 +457,13 @@ function AngleSlider({
       aria-valuetext={`${Math.round(value)} ${degreesLabel}`}
       className="focus-visible:ring-ring relative h-6 flex-1 cursor-ew-resize touch-none rounded-full select-none focus-visible:ring-2 focus-visible:outline-none"
       onPointerDown={(e) => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         setFromClientX(e.clientX);
       }}
       onPointerMove={(e) => {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) setFromClientX(e.clientX);
+        if (e.isPrimary && e.currentTarget.hasPointerCapture(e.pointerId))
+          setFromClientX(e.clientX);
       }}
       onKeyDown={onKeyDown}
     >

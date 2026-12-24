@@ -1,0 +1,298 @@
+@import '@fontsource/caveat/latin-600.css';
+
+html:has(.journal) {
+  scroll-behavior: auto;
+}
+
+.journal :focus-visible .hand-underline-hover,
+.journal article:has(h3 a:focus-visible) .hand-underline-hover {
+  transition: none;
+}
+
+.journal .note {
+  font:
+    600 clamp(1.2rem, 1.65vw, 1.55rem)/1.05 'Caveat',
+    cursive;
+  color: var(--plum);
+}
+.journal .section-title h2 {
+  color: var(--ink);
+  font-size: clamp(2rem, 3.65vw, 3.65rem);
+  letter-spacing: -0.045em;
+  font-weight: 510;
+}
+.journal .section-title {
+  gap: 12px;
+}
+.journal .studio h1 :is(.font-display-wonk, .doodle-draw) {
+  color: var(--primary);
+}
+.journal .masthead h1 .font-display-wonk {
+  color: var(--accent-ink);
+}
+.journal .masthead h1 .doodle-draw {
+  color: var(--marker);
+}
+.journal .paper-plane {
+  width: clamp(112px, 17vw, 240px);
+  aspect-ratio: 720/287;
+  background: url('/images/contact-paper-plane.webp') center/contain no-repeat;
+  position: absolute;
+  pointer-events: none;
+  transform-origin: left bottom;
+}
+body:has(> .journal) {
+  --paper: #fff9f0;
+  --ink: #281e32;
+  --muted-ink: #665469;
+  --plum: #442359;
+  --rule: #e4d4c4;
+  --accent-ink: var(--ink);
+  --wash: #ffe7c7;
+  --landscape: var(--footer-day);
+}
+.journal {
+  background: linear-gradient(transparent, var(--background)) bottom / 100% 4rem no-repeat
+    var(--paper);
+  color: var(--ink);
+  overflow: clip;
+}
+.dark body:has(> .journal) {
+  --paper: #13101f;
+  --ink: #fcf7ff;
+  --muted-ink: #c0b4d2;
+  --rule: #42344f;
+  --plum: #d7baff;
+  --accent-ink: var(--pastel-lilac-ink);
+  --wash: #382e50;
+  --landscape: var(--footer-night);
+}
+body:has(> .journal) .btn-ghost:not(:disabled) {
+  &:is(:focus-visible, :active, [aria-expanded='true']) {
+    background-color: var(--wash);
+    color: var(--ink);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--wash);
+      color: var(--ink);
+    }
+  }
+}
+.journal button:enabled {
+  cursor: pointer;
+}
+.journal-tape {
+  clip-path: polygon(0 6%, 98% 0, 97% 20%, 100% 34%, 97% 70%, 99% 96%, 0 100%, 3% 60%, 1% 55%);
+  rotate: -1.5deg;
+  --tape-hover: color-mix(in srgb, currentColor 32%, transparent);
+  transition: none;
+}
+:is(a[href], button:enabled):is(:focus-visible, :active) .journal-tape {
+  background-color: var(--tape-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(a[href], button:enabled):hover .journal-tape {
+    background-color: var(--tape-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(a[href], button:enabled):not(:focus-visible) .journal-tape {
+      transition: background-color var(--motion-quick) var(--ease-out);
+    }
+  }
+}
+@container (max-width: 320px) {
+  .topic-symbol {
+    display: none;
+  }
+}
+.journal-tag {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 10px 0 12px;
+  color: var(--muted-ink);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.journal-tag::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 4px 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 55%, 0 45%);
+  border-radius: 0 5px 5px 0;
+}
+.journal-tag::after {
+  content: '';
+  order: -1;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.journal-tag:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.journal-tag:is(:hover, :focus-visible)::before {
+  background: var(--wash);
+}
+.journal-tag:is(:hover, :focus-visible)::after {
+  background: var(--primary);
+  box-shadow: none;
+}
+@container (max-width: 320px) {
+  .journal-tag {
+    gap: 5px;
+    padding-inline: 10px 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .journal-tag:not(:focus-visible)::before,
+  .journal-tag:not(:focus-visible)::after {
+    transition: background-color var(--motion-quick) var(--ease-out);
+  }
+}
+.journal .stationery,
+.journal .botanical {
+  display: block;
+  aspect-ratio: 1;
+  flex: none;
+  pointer-events: none;
+  background-repeat: no-repeat;
+}
+.journal .stationery {
+  background-image: url('/images/blog/stationery.webp');
+  background-size: 300% 300%;
+}
+.journal .botanical {
+  background-image: url('/images/blog/botanical.webp');
+  background-size: contain;
+}
+.dark .journal .botanical {
+  filter: brightness(0.78) saturate(0.87) hue-rotate(-8deg);
+}
+.journal .archive-link {
+  color: var(--ink);
+  text-decoration: none;
+}
+.journal .archive-link:is(:hover, :focus-visible) span {
+  background-size: 100% 0.4em;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .journal .archive-link svg {
+    transition: transform var(--motion-quick) var(--ease-out);
+  }
+  .journal .archive-link:hover svg {
+    transform: translateX(4px);
+  }
+}
+.journal .steam {
+  position: absolute;
+  overflow: hidden;
+  mask: linear-gradient(transparent, black 30%, black 80%, transparent);
+  pointer-events: none;
+}
+.journal .steam i {
+  position: absolute;
+  bottom: -46%;
+  left: 19%;
+  height: 77%;
+  width: 27%;
+  border-left: 3px solid #fff9ee;
+  border-radius: 60%;
+  opacity: 0;
+  filter: blur(2px);
+}
+.journal .steam i:nth-child(2) {
+  left: 60%;
+  height: 72%;
+  animation-delay: -1.2s;
+}
+.journal .steam i:nth-child(3) {
+  left: 40%;
+  height: 60%;
+  animation-delay: -2.4s;
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: rotate(5deg);
+  }
+  25% {
+    opacity: 0.42;
+    transform: translate(-27%, -45%) rotate(-12deg);
+  }
+  60% {
+    opacity: 0.5;
+    transform: translate(18%, -105%) rotate(9deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-20%, -187%) rotate(-12deg);
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: scale(0.92) rotate(-8deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18) rotate(7deg);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal .doodle-draw {
+    animation-duration: var(--motion-entrance);
+    animation-delay: var(--motion-quick);
+    animation-timing-function: var(--ease-in-out);
+  }
+  .journal .steam i {
+    animation: steam-rise var(--motion-ambient) linear infinite;
+  }
+  .journal .spark {
+    animation: glimmer var(--motion-ambient) ease-in-out infinite;
+  }
+  .journal [data-rest] * {
+    animation-play-state: paused !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journal .postcard {
+    transition: none;
+  }
+}
+
+.journal :is(#copy-link, #copy-feed, #copy-markdown)[data-done] svg {
+  display: none;
+}
+.journal :is(#copy-link, #copy-markdown)[data-done]:before {
+  content: '✓';
+  width: 18px;
+  font-size: 1rem;
+  text-align: center;
+}
+.journal #copy-feed[data-done]:before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: url('/images/blog/stationery.webp') right bottom/300% 300%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal #copy-feed[data-done]:not([data-instant]):before {
+    animation: seal var(--motion-standard) var(--ease-out);
+  }
+  @keyframes seal {
+    from {
+      opacity: 0;
+      transform: scale(1.22);
+    }
+  }
+}
