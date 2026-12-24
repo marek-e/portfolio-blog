@@ -49,6 +49,7 @@ body:has(> .journal) {
   --rule: #e4d4c4;
   --accent-ink: var(--ink);
   --wash: #ffe7c7;
+  --tag-hover: color-mix(in srgb, var(--mdx-accent) 70%, var(--paper));
   --landscape: var(--footer-day);
 }
 .journal {
@@ -65,6 +66,7 @@ body:has(> .journal) {
   --plum: #d7baff;
   --accent-ink: var(--pastel-lilac-ink);
   --wash: #382e50;
+  --tag-hover: color-mix(in srgb, var(--mdx-accent) 34%, var(--paper));
   --landscape: var(--footer-night);
 }
 body:has(> .journal) .btn-ghost:not(:disabled) {
@@ -123,7 +125,7 @@ body:has(> .journal) .btn-ghost:not(:disabled) {
   position: absolute;
   z-index: -1;
   inset: 4px 0;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  background: var(--tag-fill, color-mix(in srgb, var(--ink) 7%, transparent));
   clip-path: polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 55%, 0 45%);
   border-radius: 0 5px 5px 0;
 }
@@ -133,18 +135,20 @@ body:has(> .journal) .btn-ghost:not(:disabled) {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--tag-hole, var(--paper));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent);
 }
-.journal-tag:is(:hover, :focus-visible) {
+.journal-tag:is(:focus-visible, :active) {
   color: var(--ink);
+  --tag-fill: var(--tag-hover);
+  --tag-hole: var(--mdx-ink);
 }
-.journal-tag:is(:hover, :focus-visible)::before {
-  background: var(--wash);
-}
-.journal-tag:is(:hover, :focus-visible)::after {
-  background: var(--primary);
-  box-shadow: none;
+@media (hover: hover) and (pointer: fine) {
+  .journal-tag:hover {
+    color: var(--ink);
+    --tag-fill: var(--tag-hover);
+    --tag-hole: var(--mdx-ink);
+  }
 }
 @container (max-width: 320px) {
   .journal-tag {

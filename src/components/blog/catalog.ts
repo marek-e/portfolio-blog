@@ -127,20 +127,6 @@ export function initCatalog(root: HTMLElement) {
     }
   }
 
-  for (const article of document.querySelectorAll<HTMLElement>('#fresh article, .older')) {
-    article.onpointerover = (event) => {
-      if (
-        event.pointerType === 'mouse' &&
-        event.target instanceof Element &&
-        event.target.closest('h3 a')
-      )
-        article.dataset.reading = '';
-    };
-    article.onpointerleave = () => {
-      delete article.dataset.reading;
-    };
-  }
-
   toggle.onclick = (event) => {
     tags.toggleAttribute('data-instant', event.detail === 0);
   };

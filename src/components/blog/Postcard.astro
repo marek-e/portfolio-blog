@@ -367,23 +367,23 @@ const stampedDate = date
     :global(:where(#fresh, .older, .next, .dispatch)) .window img {
       transition: transform var(--motion-quick) var(--ease-out);
     }
-    :global(#fresh article[data-reading]:hover) .postcard {
+    :global(#fresh article:has(h3 a:hover)) .postcard {
       scale: 1.02;
     }
-    :global(.older[data-reading]:hover) .postcard,
+    :global(.older:has(h3 a:hover)) .postcard,
     :global(.next:hover) .postcard {
       scale: 1.035;
     }
-    :global(:is(article[data-reading], .next, .dispatch):hover) .window img {
+    :global(:is(article:has(h3 a:hover), .next:hover, .dispatch:hover)) .window img {
       transform: scale(1.018);
       transition-duration: var(--motion-standard);
       transition-delay: 20ms;
     }
-    :global(#fresh article[data-reading]:hover) .postmark {
+    :global(#fresh article:has(h3 a:hover)) .postmark {
       scale: 1.035;
       transition: scale var(--motion-standard) var(--ease-spring) 40ms;
     }
-    :global(#fresh article[data-reading]:hover) .ripple {
+    :global(#fresh article:has(h3 a:hover)) .ripple {
       animation: ring 0.65s var(--ease-out);
     }
   }

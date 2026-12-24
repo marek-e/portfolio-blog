@@ -29,7 +29,9 @@ const { name, small = false } = Astro.props;
           fill="var(--paper)"
           d="M7 18Q8 12 16 13l11 .2q6 0 6 7l-.3 9Q32 35 25 35l-12-.4Q6 34 6.5 26Z"
         />
-        <path d="M14 21v3m11-3v3" stroke-width="3.6" />
+        <path d="M14 21v3" stroke-width="3.6" />
+        <path class="eye" d="M25 21v3" stroke-width="3.6" />
+        {!small && <path class="wink" d="m27 20-4 2.5 4 1.5" />}
         <path d="M17 28q3 3.5 6-.4" />
         {!small && (
           <path
@@ -46,11 +48,21 @@ const { name, small = false } = Astro.props;
     name === 'web' && (
       <g transform="rotate(-19 20 20)">
         <path fill="var(--paper)" d="M19 5C-.5 6 1 36 21 35 41 34 39 3 19 5Z" />
-        <>
-          <path class="longitude" d="M20 5C10 10 11 31 21 35M20 5c9 4 10 24 1 30" />
-          <path d="M7 14q12 4 26-.3M7 26q13-4 26 0" />
-        </>
-        {!small && <path d="M5 18C-7 22 17 24 34 20q7-2 1-3M35 3v6m-3-3 6 .2" stroke-width="1.6" />}
+        <path d="M20 5C10 10 11 31 21 35M20 5c9 4 10 24 1 30M7 14q12 4 26-.3M7 26q13-4 26 0" />
+        {!small && (
+          <g stroke-width="1.6">
+            <path d="M5 18C-7 22 17 24 34 20q7-2 1-3M35 3v6m-3-3 6 .2" />
+            <circle
+              class="satellite"
+              cx="6"
+              cy="21.4"
+              r="2.6"
+              fill="currentColor"
+              stroke="var(--paper)"
+              stroke-width="1"
+            />
+          </g>
+        )}
       </g>
     )
   }
@@ -65,8 +77,9 @@ const { name, small = false } = Astro.props;
             d="M21 13Q19 3 30 3l-5 6 5 5 6-5q.4 11-10 10L11 35C6 40 0 33 5 28Z"
           />
           <circle cx="8.5" cy="31.5" r="1" fill="currentColor" />
-          {!small && <path d="M11 28l9-9M4 20l5 1m-1-5 3 2" stroke-width="1.4" />}
+          {!small && <path d="M11 28l9-9" stroke-width="1.4" />}
         </g>
+        {!small && <path class="click" d="m4 20 5 1m-1-5 3 2" stroke-width="1.4" />}
       </g>
     )
   }
@@ -74,21 +87,33 @@ const { name, small = false } = Astro.props;
     name === 'learning' && (
       <g transform="rotate(-6 20 20)">
         <path d="M5 11l-2 1-.2 20Q11 30 20 35q8-5 17-3l-.2-21-2-1" />
-        <g class="pages">
-          <path
-            fill={small ? 'none' : 'var(--paper)'}
-            d="M20 11Q12 5 5 7l1 21q7-1 14 5 5-6 14-5l1-21q-8-2-15 4Z"
-          />
-          <path d="m20 11 .2 21M26 8v11l2-3 3 2V7" />
-          {!small && <path d="M10 14q3 0 6 2m-6 3 5 2m-5 3 3 1m11-2 5-1" stroke-width="1.5" />}
-        </g>
+        <path
+          fill={small ? 'none' : 'var(--paper)'}
+          d="M20 11Q12 5 5 7l1 21q7-1 14 5 5-6 14-5l1-21q-8-2-15 4Z"
+        />
+        <path d="M20 11v22" />
+        {small ? (
+          <path d="M26 8v11l2-3 3 2V7" />
+        ) : (
+          <>
+            <path
+              d="M10 14q3 0 6 2m-6 3 5 2m-5 3 3 1M24 15l7-2m-7 7 6-2m-6 7 4-2"
+              stroke-width="1.5"
+            />
+            <g class="leaf">
+              <path d="M20 11q7-6 15-4l-1 21q-9-1-14 5Z" fill="var(--paper)" />
+              <path d="M26 8v11l2-3 3 2V7" />
+              <path d="M24 23l5-1" stroke-width="1.5" />
+            </g>
+          </>
+        )}
       </g>
     )
   }
   {
     name === 'security' && (
       <g transform="rotate(7 20 20)">
-        <path d="M10 16C8-1 30-2 29 15m-14 1c-1-11 10-12 9 0" />
+        <path class="shackle" d="M10 16C8-1 30-2 29 15m-14 1c-1-11 10-12 9 0" />
         <path fill="var(--paper)" d="M8 18q0-3 4-3l16-.5q5 0 5 4l-.5 14q0 3-4 3L11 36q-4 0-4-4Z" />
         <path
           class="keyhole"
@@ -96,16 +121,7 @@ const { name, small = false } = Astro.props;
           d="M19 26a3 3 0 1 1 2 0l1 4h-4Z"
           stroke-width="1.5"
         />
-        {!small && (
-          <path
-            class="verified"
-            d="m14 25 4 4 8-9"
-            pathLength="1"
-            stroke-width="3"
-            stroke-dasharray="1"
-            stroke-dashoffset="1"
-          />
-        )}
+        {!small && <path class="verified" d="m14 25 4 4 8-9" stroke-width="3" />}
         {!small && <path d="m33 9 3-4m-2 7 4-1M6 12 2 9m9 20v3l3 .2" stroke-width="1.6" />}
       </g>
     )
@@ -135,37 +151,76 @@ const { name, small = false } = Astro.props;
 </svg>
 
 <style>
+  .wink,
+  .verified {
+    opacity: 0;
+  }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-    :global([data-topic]) :is(.twinkle, .longitude, .wrench, .pages) {
-      transform-box: fill-box;
-      transform-origin: center;
-      transition: transform var(--motion-standard) var(--ease-out);
-    }
-    .verified {
-      transition: stroke-dashoffset var(--motion-quick) var(--ease-out);
-    }
+    .eye,
+    .wink,
     .keyhole {
       transition: opacity var(--motion-feedback) var(--ease-out);
     }
-    :global([data-topic]:enabled:hover) .twinkle {
-      transform: scale(1.48);
-      transition-timing-function: var(--ease-spring);
+    .twinkle {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform var(--motion-standard) var(--ease-spring);
     }
-    :global([data-topic]:enabled:hover) .longitude {
-      transform: translateX(2px) scaleX(0.85);
+    .satellite {
+      transform-origin: 18px -74px;
+      transition: transform var(--motion-expressive) ease;
     }
-    :global([data-topic]:enabled:hover) .wrench {
-      transform: translate(2px, -2px);
+    .wrench {
+      transform-origin: 30px 9px;
+      transition: transform var(--motion-standard) var(--ease-out);
     }
-    :global([data-topic]:enabled:hover) .pages {
-      transform: translateY(-2px) scaleX(1.1);
+    .click {
+      transition: transform var(--motion-standard) var(--ease-out);
     }
-    :global([data-topic]:enabled:hover) .keyhole {
-      opacity: 0;
+    .leaf {
+      transform-origin: 20px 21px;
+      transition: transform var(--motion-expressive) linear;
     }
-    :global([data-topic]:enabled:hover) .verified {
-      stroke-dashoffset: 0;
-      transition-delay: 50ms;
+    .shackle {
+      transition: transform var(--motion-press) var(--ease-out);
+    }
+    .verified {
+      clip-path: inset(0 100% 0 0);
+      transition:
+        opacity var(--motion-feedback) var(--ease-out),
+        clip-path var(--motion-quick) var(--ease-out);
+    }
+    :global([data-topic]:enabled:hover) {
+      .eye,
+      .keyhole {
+        opacity: 0;
+      }
+      .wink {
+        opacity: 1;
+      }
+      .twinkle {
+        transform: scale(1.35);
+      }
+      .satellite {
+        transform: rotate(-15deg);
+      }
+      .wrench {
+        transform: rotate(-16deg);
+      }
+      .click {
+        transform: translate(-2px, -2px);
+      }
+      .leaf {
+        transform: perspective(60px) rotateY(-180deg);
+      }
+      .shackle {
+        transform: translateY(3px);
+      }
+      .verified {
+        opacity: 1;
+        clip-path: inset(0);
+        transition-delay: var(--motion-feedback);
+      }
     }
   }
 </style>

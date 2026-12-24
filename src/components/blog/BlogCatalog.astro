@@ -368,6 +368,8 @@ const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
   .details :global(.post-labels a) {
     position: relative;
     z-index: 2;
+    border-inline: 4px solid transparent;
+    margin-inline: -4px;
   }
   .post-footer {
     display: flex;
@@ -693,8 +695,32 @@ const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
   .mini {
     width: 100%;
   }
-  .older:is([data-reading]:hover, :has(h3 a:focus-visible)) {
+  .older::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: linear-gradient(90deg, transparent, var(--wash) 14%, transparent);
+    opacity: 0;
+  }
+  .older:has(h3 a:focus-visible)::before {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .older:has(h3 a:hover)::before {
+      opacity: 1;
+    }
+    .posts article:has(h3 a:hover) .read span {
+      background-size: 100% 0.4em;
+    }
+    :is(.recent, .older) h3 a:hover {
+      text-decoration-line: underline;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .older:not(:focus-within)::before {
+        transition: opacity var(--motion-feedback) var(--ease-out);
+      }
+    }
   }
   .results {
     position: relative;
@@ -733,12 +759,13 @@ const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
     color: var(--muted-ink);
     text-wrap: pretty;
   }
-  .posts article:is([data-reading]:hover, :has(h3 a:focus-visible)) .read span {
+  .posts article:has(h3 a:focus-visible) .read span {
     background-size: 100% 0.4em;
   }
-  :is(.recent, .older)[data-reading]:hover h3 a,
   :is(.recent, .older) h3 a:focus-visible {
-    text-decoration: underline;
+    text-decoration-line: underline;
+  }
+  :is(.recent, .older) h3 a {
     text-decoration-color: var(--marker);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.13em;
@@ -845,8 +872,8 @@ const tags = [...new Set(entries.flatMap((item) => item.keys))].sort((a, b) =>
       .read :global(svg) {
         transition: transform var(--motion-quick) var(--ease-out);
       }
-      .posts article[data-reading]:hover .read :global(svg),
-      .older[data-reading]:hover .round {
+      .posts article:has(h3 a:hover) .read :global(svg),
+      .older:has(h3 a:hover) .round {
         transform: translateX(4px);
       }
     }
