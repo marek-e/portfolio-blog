@@ -147,3 +147,18 @@ Hello World. Launching a developer's personal blog. A wide-open laptop with a si
 ```sh
 magick $HOME/.codex/generated_images/01a28ef5-5cbc-7a53-93ab-82838dd85dfe/exec-6d49950d-d03e-4401-91b6-bed78dbd7061.png -resize 1080x720 -quality 86 public/images/blog/postcard-5.webp
 ```
+
+## Postcard locations
+
+The exports above wrote to `public/images/blog/postcard-<n>.webp`. The files were then moved next to each post's assets, unchanged:
+
+```sh
+git mv public/images/blog/postcard-0.webp src/assets/blog/prompt-caching-claude-code/postcard.webp
+git mv public/images/blog/postcard-1.webp src/assets/blog/cognitive-debt/postcard.webp
+git mv public/images/blog/postcard-2.webp src/assets/blog/clickjacking/postcard.webp
+git mv public/images/blog/postcard-3.webp src/assets/blog/slidev-ai-stunning-presentations-as-a-developer/postcard.webp
+git mv public/images/blog/postcard-4.webp src/assets/blog/agent-skills-the-missing-piece-of-your-ai-workflow/postcard.webp
+git mv public/images/blog/postcard-5.webp src/assets/blog/postcard.webp
+```
+
+New postcards export to `src/assets/blog/<slug>/postcard.webp`.

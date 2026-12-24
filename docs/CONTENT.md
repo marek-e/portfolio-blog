@@ -41,6 +41,13 @@ article’s language. Sections without an entry use the full heading.
 `copyMarkdown` defaults to `true`. Set it to `false` to drop the post's
 Markdown copy button in the reading tools and stop generating its `/blog/<slug>.md` file.
 
+## Blog Postcards
+
+Each post's postcard illustration lives with the post's other assets at
+`src/assets/blog/<slug>/postcard.webp` (1080×720, shared by the French and
+English versions). A post without one uses `src/assets/blog/postcard.webp`.
+Stamp, tape and title highlight are set per slug in `src/lib/blog-design.ts`.
+
 ## File Naming
 
 - Content files: `kebab-case.md` (e.g., `my-project.md`)
